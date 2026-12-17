@@ -10,7 +10,7 @@ import (
 var DB *gorm.DB
  
 func ConnectDatabase(){
-	database, err := gorm.Open(mysql.Open("root:@tcp(localhost:3306)/toko_online"))
+	database, err := gorm.Open(mysql.Open("root:@tcp(localhost:3306)/toko_online?parseTime=true"))
 
 	if err != nil{
 		panic(err)

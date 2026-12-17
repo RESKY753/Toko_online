@@ -1,8 +1,9 @@
 package main
 
 import (
-	"github.com/RESKY753/Toko_online/Models"
-	"github.com/RESKY753/Toko_online/Routes"
+	routes "github.com/RESKY753/Toko_online/routes"
+	"github.com/RESKY753/Toko_online/models"
+	// "github.com/RESKY753/Toko_online/routes"
 	"github.com/gin-gonic/gin"
 )
 
@@ -11,7 +12,7 @@ func main() {
 
 	models.ConnectDatabase()
 
-	Routes.SetupRoutes(r)
+	routes.SetupRoutes(r)
 
-	r.Run()
+	r.Run() // Default berjalan di port :8080
 }
