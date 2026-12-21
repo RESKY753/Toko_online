@@ -1,39 +1,48 @@
 package routes
 
 import (
+	authcontroller "github.com/RESKY753/Toko_online/controllers"
 	"github.com/RESKY753/Toko_online/controllers/keranjangcontroller"
 	"github.com/RESKY753/Toko_online/controllers/pesanancontroller"
 	"github.com/RESKY753/Toko_online/controllers/produkcontroller"
 	"github.com/RESKY753/Toko_online/controllers/usercontroller"
+	"github.com/RESKY753/Toko_online/middlewares"
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRoutes(r *gin.Engine){
+func SetupRoutes(r *gin.Engine) {
+	// Bebas diakses tanpa login
+	r.POST("/api/register", authcontroller.Register)
+	r.POST("/api/login", authcontroller.Login)
+	r.GET("/api/produks", produkcontroller.Index)
+	r.GET("/api/produks/:id", produkcontroller.Edit) // opsional: detail produk bisa dilihat sebelum login
+	// Membuka akses URL /uploads/... ke folder ./uploads di dalam folder BackEnd
+	r.Static("/uploads", "./uploads")
 
-	r.GET("/api/users", usercontroller.Index)
-	r.POST("/api/users", usercontroller.Create)
-	r.GET("/api/users/:id", usercontroller.Edit)
-	r.PUT("/api/users/:id", usercontroller.Update)
-	r.DELETE("/api/users/:id", usercontroller.Delete)
+	// Wajib login (harus kirim header Authorization: Bearer <token>)
+	auth := r.Group("/api")
+	auth.Use(middlewares.AuthMiddleware())
 
-	//==============================produk============================
+	//==============================users==============================
+	auth.GET("/users", usercontroller.Index)
+	auth.POST("/users", usercontroller.Create)
+	auth.GET("/users/:id", usercontroller.Edit)
+	auth.PUT("/users/:id", usercontroller.Update)
+	auth.DELETE("/users/:id", usercontroller.Delete)
 
-	r.GET("api/produks", produkcontroller.Index)
-	r.POST("api/produks", produkcontroller.Create)
-	r.GET("api/produks/:id", produkcontroller.Edit)
-	r.PUT("api/produks/:id", produkcontroller.Update)
-	r.DELETE("api/produks/:id", produkcontroller.Delete)
+	//==============================produk=============================
+	auth.POST("/produks", produkcontroller.Create)
+	auth.PUT("/produks/:id", produkcontroller.Update)
+	auth.DELETE("/produks/:id", produkcontroller.Delete)
 
 	//=============================keranjang===========================
+	auth.GET("/keranjangs", keranjangcontroller.Index)
+	auth.POST("/keranjangs", keranjangcontroller.Create)
+	auth.PUT("/keranjangs", keranjangcontroller.Update)
+	auth.DELETE("/keranjangs", keranjangcontroller.Delete)
 
-	r.GET("api/keranjangs", keranjangcontroller.Index)
-	r.POST("api/keranjangs", keranjangcontroller.Create)
-	r.PUT("api/keranjangs", keranjangcontroller.Update)
-	r.DELETE("api/keranjangs", keranjangcontroller.Delete)
-
-	//==============================pesanan===========================
-
-	r.GET("api/pesanans", pesanancontroller.Index)
-	r.POST("api/pesanans", pesanancontroller.Create)
-	r.PUT("api/pesanans", pesanancontroller.Update)
+	//==============================pesanan============================
+	auth.GET("/pesanans", pesanancontroller.Index)
+	auth.POST("/pesanans", pesanancontroller.Create)
+	auth.PUT("/pesanans", pesanancontroller.Update)
 }

@@ -10,18 +10,10 @@ func Index(c *gin.Context) {
 	var keranjang []models.Keranjang
 
 	//akan diganti kalau sudah tersambung dengan frond end yang nanti oengambilan aidnya diambil dari sesi login
-	var input struct {
-		UserId uint `json:"user_id" binding:"required"`
-	}
-
-	// 1. Tangkap data JSON dari request terlebih dahulu!
-	if err := c.ShouldBindJSON(&input); err != nil {
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "user_id wajib diisi"})
-		return
-	}
-
+	UserId := c.GetInt64("user_id")
+	
 	// 2. Masukkan input.UserId (angkanya), bukan struct-nya, dan tambahkan " = ?"
-	if err := models.DB.Preload("User").Preload("Produk").Where("user_id = ?", input.UserId).Find(&keranjang).Error; err != nil {
+	if err := models.DB.Preload("User").Preload("Produk").Where("user_id = ?", UserId).Find(&keranjang).Error; err != nil {
 		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data keranjang"})
 		return
 	}
@@ -30,9 +22,9 @@ func Index(c *gin.Context) {
 }
 
 func Create(c *gin.Context) {
+	UserId := c.GetInt64("user_id")
 	// Samakan tipe data UserId & ProdukId di bawah dengan struct models.Keranjang milikmu
 	var input struct {
-		UserId   int64 `json:"user_id" binding:"required"`
 		ProdukId int64 `json:"produk_id" binding:"required"`
 	}
 
@@ -44,7 +36,7 @@ func Create(c *gin.Context) {
 
 	// 2. Masukkan ke struct model (CreatedAt & UpdatedAt otomatis diisi GORM)
 	keranjang := models.Keranjang{
-		UserId:   input.UserId,
+		UserId:   UserId,
 		ProdukId: input.ProdukId,
 	}
 
@@ -62,8 +54,9 @@ func Create(c *gin.Context) {
 
 
 func Update(c *gin.Context) {
+	UserId := c.GetInt64("user_id")
+
 	var input struct {
-		UserId   int64 `json:"user_id" binding:"required"`
 		ProdukId int64 `json:"produk_id" binding:"required"`
 		Jumlah   int   `json:"jumlah"` // pakai int agar 0 tetap bisa masuk (jangan binding:"required" kalau mau support 0/hapus)
 	}
@@ -75,7 +68,7 @@ func Update(c *gin.Context) {
 
 	var keranjang models.Keranjang
 	// Cek dulu datanya ada atau tidak
-	if err := models.DB.Where("user_id = ? AND produk_id = ?", input.UserId, input.ProdukId).First(&keranjang).Error; err != nil {
+	if err := models.DB.Where("user_id = ? AND produk_id = ?", UserId, input.ProdukId).First(&keranjang).Error; err != nil {
 		c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"message": "Produk tidak ditemukan di keranjang"})
 		return
 	}
@@ -106,36 +99,29 @@ func Update(c *gin.Context) {
 }
 
 func Delete(c *gin.Context) {
-	// 1. Siapkan struct untuk menampung data JSON dari frontend
+	// Ambil user_id asli dari token (hasil AuthMiddleware), BUKAN dari JSON
+	userID := c.GetInt64("user_id")
+
+	// Di input sekarang cukup produk_id saja
 	var input struct {
-		UserId   int64 `json:"user_id" binding:"required"`
 		ProdukId int64 `json:"produk_id" binding:"required"`
 	}
 
-	// 2. Baca JSON dari request body lalu masukkan ke variabel input.
-	// Kalau ada yang kosong atau formatnya salah, langsung stop & kirim error 400.
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "user_id dan produk_id wajib diisi"})
+		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "produk_id wajib diisi"})
 		return
 	}
 
-	// 3. Siapkan variabel penampung untuk data yang mau dicek dari database
 	var keranjang models.Keranjang
-
-	// 4. Cari data di tabel keranjang berdasarkan user_id & produk_id.
-	// Kalau nggak ketemu, kirim error 404 (Not Found) dan stop.
-	if err := models.DB.Where("user_id = ? AND produk_id = ?", input.UserId, input.ProdukId).First(&keranjang).Error; err != nil {
+	if err := models.DB.Where("user_id = ? AND produk_id = ?", userID, input.ProdukId).First(&keranjang).Error; err != nil {
 		c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"message": "Produk tidak ditemukan di keranjang"})
 		return
 	}
 
-	// 5. Hapus data keranjang yang tadi sudah ditemukan.
-	// Nggak perlu Where() lagi karena &keranjang sudah punya ID-nya dari langkah 4.
 	if err := models.DB.Delete(&keranjang).Error; err != nil {
 		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "Tidak dapat menghapus produk"})
 		return
 	}
 
-	// 6. Kirim response sukses
 	c.JSON(http.StatusOK, gin.H{"message": "Produk berhasil dihapus"})
 }

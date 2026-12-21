@@ -8,18 +8,11 @@ import (
 )
 
 func Index(c *gin.Context) { // Mendefinisikan handler Gin bernama Index dengan context c (request & response)
-	var input struct { // Membuat variabel struct sementara untuk menampung data JSON masuk
-		UserId int `json:"user_id" binding:"required"` // Field UserId (int), mapping dari JSON "user_id", wajib diisi
-	} // Penutup struct input
-
-	if err := c.ShouldBindJSON(&input); err != nil { // Bind JSON body ke &input & cek apakah gagal/validasi error
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "user id tidak ada"}) // Kirim response 400 Bad Request + pesan error JSON
-		return // Hentikan eksekusi fungsi agar tidak lanjut ke database
-	} // Penutup if validasi JSON
-
+	UserId := c.GetInt64("user_id")
+	
 	var pesanan []models.Pesanan // Menyiapkan slice kosong untuk menampung banyak data Pesanan dari DB
 
-	if err := models.DB.Where("user_id = ?", input.UserId).Find(&pesanan).Error; err != nil { // Query DB: SELECT * WHERE user_id = ? lalu simpan ke &pesanan & cek error
+	if err := models.DB.Where("user_id = ?", UserId).Find(&pesanan).Error; err != nil { // Query DB: SELECT * WHERE user_id = ? lalu simpan ke &pesanan & cek error
 		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal mengambil data pesanan"}) // Kirim response 500 Internal Server Error + pesan gagal
 		return // Hentikan eksekusi fungsi
 	} // Penutup if error database
@@ -28,8 +21,9 @@ func Index(c *gin.Context) { // Mendefinisikan handler Gin bernama Index dengan 
 } // Penutup fungsi Index
 
 func Create(c *gin.Context) { // Mendefinisikan handler Create di Gin
+	UserId := c.GetInt64("user_id")
+
 	var input struct { // Struct untuk menampung data JSON dari client
-		UserId   int64 `json:"user_id" binding:"required"`   // ID user yang memesan (wajib diisi)
 		ProdukId int64 `json:"produk_id" binding:"required"` // ID produk yang dibeli (wajib diisi)
 		Qty      int64 `json:"qty" binding:"required,min=1"` // Jumlah beli, wajib & minimal 1
 		// Total dihapus dari input karena akan dihitung di backend
@@ -49,7 +43,7 @@ func Create(c *gin.Context) { // Mendefinisikan handler Create di Gin
 	totalHarga := int64(produk.Harga) * input.Qty // Hitung total: Harga dari DB dikali Qty dari input
 
 	pesanan := models.Pesanan{ // Membuat objek pesanan baru
-		UserId:   input.UserId,   // Isi UserId dari input
+		UserId:   UserId,   // Isi UserId dari input
 		ProdukId: input.ProdukId, // Isi ProdukId dari input
 		Qty:      input.Qty,      // Isi Qty dari input
 		Total:    totalHarga,     // Isi Total dari hasil perkalian di atas
