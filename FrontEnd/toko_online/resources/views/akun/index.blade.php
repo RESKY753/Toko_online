@@ -11,12 +11,13 @@
                         <div class="relative shrink-0">
                             <div id="heroAvatar"
                                 class="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white text-shopee font-extrabold text-xl flex items-center justify-center shadow-md ring-4 ring-white/25 overflow-hidden">
-                                <!-- Laravel: @if (auth()->user()->avatar) <img ...>
-@else
-    ... -->
-                                <span id="heroAvatarText">BS</span>
-                                <img id="heroAvatarImg" src="" alt="Foto Profil"
-                                    class="hidden w-full h-full object-cover">
+                                @if (!empty($items['avatar']))
+                                    <img id="heroAvatarImg" src="{{ $items['avatar'] }}" alt="Foto Profil"
+                                        class="w-full h-full object-cover">
+                                @else
+                                    <span
+                                        id="heroAvatarText">{{ strtoupper(substr($items['username'] ?? 'US', 0, 2)) }}</span>
+                                @endif
                             </div>
                             <span
                                 class="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"
@@ -25,32 +26,27 @@
 
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <!-- Laravel: {{ auth()->user()->username }} -->
                                 <h1 id="displayUsername" class="text-lg sm:text-xl font-extrabold tracking-tight truncate">
-                                    Budi Santoso</h1>
+                                    {{ $items['username'] ?? 'User' }}
+                                </h1>
                                 <span
-                                    class="text-[10px] font-bold uppercase tracking-wide bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-full">Member
-                                    PasarKita</span>
+                                    class="text-[10px] font-bold uppercase tracking-wide bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-full">
+                                    Member PasarKita
+                                </span>
                             </div>
-                            <!-- Laravel: {{ auth()->user()->email }} -->
                             <p id="displayEmail" class="text-xs sm:text-sm text-white/90 truncate mt-0.5">
-                                budi.santoso@email.com</p>
+                                {{ $items['email'] ?? '-' }}
+                            </p>
                             <p class="text-[11px] text-white/80 mt-1 flex items-center gap-1.5 tabular-nums">
-                                <span id="displayPhone">(+62) 812-3456-7890</span>
+                                <span id="displayPhone">{{ $items['no_hp'] ?? '-' }}</span>
                                 <span>•</span>
-                                <span>Bergabung Des 2026</span>
+                                <span>Bergabung
+                                    {{ !empty($items['created_at'])
+    ? \Carbon\Carbon::parse($items['created_at'])->locale('id')->translatedFormat('d F Y')
+    : '-' }}</span>
                             </p>
                         </div>
                     </div>
-
-                    <button type="button" data-tab-jump="profil"
-                        class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-shopee text-xs font-bold shadow-sm hover:bg-amber-50 transition active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
-                        </svg>
-                        Ubah Profil
-                    </button>
                 </div>
             </div>
 
@@ -127,44 +123,7 @@
                         </svg>
                         Profil Saya
                     </button>
-
-                    <button type="button" role="tab" aria-selected="false" data-tab="pesanan"
-                        class="akun-tab shrink-0 flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-shopee transition text-left whitespace-nowrap">
-                        <span class="flex items-center gap-2.5">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
-                            </svg>
-                            Pesanan Saya
-                        </span>
-                        <span
-                            class="hidden lg:inline-flex text-[10px] font-bold bg-shopee text-white px-1.5 py-0.5 rounded-full tabular-nums">4</span>
-                    </button>
-
-                    <button type="button" role="tab" aria-selected="false" data-tab="alamat"
-                        class="akun-tab shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-shopee transition text-left whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                        </svg>
-                        Alamat Pengiriman
-                    </button>
-
-                    <button type="button" role="tab" aria-selected="false" data-tab="password"
-                        class="akun-tab shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-shopee transition text-left whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                        </svg>
-                        Ubah Password
-                    </button>
-
-                    <button type="button" role="tab" aria-selected="false" data-tab="pengaturan"
+                     <button type="button" role="tab" aria-selected="false" data-tab="pengaturan"
                         class="akun-tab shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-shopee transition text-left whitespace-nowrap">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
@@ -194,8 +153,8 @@
             <div class="lg:col-span-9 space-y-4">
 
                 <!-- ================================================================
-                             PANEL 1: PROFIL SAYA (Username, Email, No. HP, Jenis Kelamin, Foto)
-                             ================================================================ -->
+                                                         PANEL 1: PROFIL SAYA (Username, Email, No. HP, Jenis Kelamin, Foto)
+                                                         ================================================================ -->
                 <section id="panel-profil" role="tabpanel"
                     class="akun-panel bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-7">
                     <div class="pb-4 mb-6 border-b border-slate-100">
@@ -204,7 +163,7 @@
                             melindungi, dan mengamankan akun.</p>
                     </div>
 
-                    <!-- Laravel: <form action="{{ route('akun.update') }}" method="POST" enctype="multipart/form-data"> -->
+                    <!-- Laravel: <form action="{{-- route('akun.update') --}}" method="POST" enctype="multipart/form-data"> -->
                     <form id="profileForm" action="#" method="POST" enctype="multipart/form-data"
                         class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
                         <!-- @csrf -->
@@ -216,13 +175,13 @@
                                 <label for="inputUsername"
                                     class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
                                 <input id="inputUsername" type="text" name="username" maxlength="40" required
-                                    value="Budi Santoso" placeholder="Masukkan username"
+                                    value="{{ $items['username'] }}" placeholder="Masukkan username"
                                     class="w-full h-11 px-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 transition">
                                 <p class="text-[11px] text-slate-400 mt-1">Maksimal 40 karakter. Ditampilkan pada pesanan
                                     dan ulasan.</p>
-                                <!-- Laravel: @error('username')
-        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-    @enderror -->
+                                @error('username')
+                                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <div>
@@ -239,7 +198,7 @@
                                     </span>
                                 </div>
                                 <input id="inputEmail" type="email" name="email" maxlength="80" required
-                                    value="budi.santoso@email.com" placeholder="nama@email.com"
+                                    value="{{ $items['email'] }}" placeholder="nama@email.com"
                                     class="w-full h-11 px-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 transition">
                             </div>
 
@@ -248,7 +207,7 @@
                                     <label for="inputPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">No.
                                         HP</label>
                                     <input id="inputPhone" type="tel" name="no_hp" maxlength="15" required
-                                        value="081234567890" placeholder="081234567890"
+                                        value="{{ $items['no_hp'] }}" placeholder="081234567890"
                                         class="w-full h-11 px-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 transition">
                                 </div>
 
@@ -257,8 +216,12 @@
                                         class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Kelamin</label>
                                     <select id="inputGender" name="jenis_kelamin" required
                                         class="w-full h-11 px-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 transition">
-                                        <option value="Laki-laki" selected>Laki-laki</option>
-                                        <option value="Perempuan">Perempuan</option>
+                                        <option value="Laki-laki" @selected(old('jenis_kelamin', $items['jenis_kelamin'] ?? '') === 'Laki-laki')>
+                                            Laki-laki
+                                        </option>
+                                        <option value="Perempuan" @selected(old('jenis_kelamin', $items['jenis_kelamin'] ?? '') === 'Perempuan')>
+                                            Perempuan
+                                        </option>
                                     </select>
                                 </div>
                             </div>
@@ -269,8 +232,8 @@
                                     class="p-3 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-shopee hover:bg-shopee-soft/40 transition flex items-center justify-between text-left">
                                     <span>
                                         <span class="block font-semibold text-slate-800">Alamat Utama</span>
-                                        <span class="block text-slate-500 mt-0.5 truncate max-w-[180px]">Kota Bandung, Jawa
-                                            Barat</span>
+                                        <span
+                                            class="block text-slate-500 mt-0.5 truncate max-w-[180px]">{{ $items['alamat'] }}</span>
                                     </span>
                                     <span class="text-shopee font-semibold shrink-0">Ubah</span>
                                 </button>
@@ -316,8 +279,8 @@
                 </section>
 
                 <!-- ================================================================
-                             PANEL 2: PESANAN SAYA (Ringkasan + Filter Status + Link Lengkap)
-                             ================================================================ -->
+                                                         PANEL 2: PESANAN SAYA (Ringkasan + Filter Status + Link Lengkap)
+                                                         ================================================================ -->
                 <section id="panel-pesanan" role="tabpanel"
                     class="akun-panel hidden bg-white rounded-xl border border-slate-200/70 shadow-xs overflow-hidden">
                     <div
@@ -327,7 +290,7 @@
                             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pantau status paket dan riwayat transaksimu
                                 di PasarKita.</p>
                         </div>
-                        <!-- Laravel: href="{{ route('pesanan.index') }}" -->
+                        <!-- Laravel: href="{{-- route('pesanan.index') --}}}}" -->
                         <a href="../pesanan/index.blade.php"
                             class="text-xs font-semibold text-shopee hover:underline inline-flex items-center gap-1">
                             Lihat Semua
@@ -354,9 +317,9 @@
                     </div>
 
                     <!-- Daftar Pesanan Terbaru -->
-                    <!-- Laravel: @foreach ($pesanans as $pesanan)
-    ...
-    @endforeach -->
+                    <!-- Laravel: foreach ($pesanans as $pesanan)
+                        ...
+                        endforeach -->
                     <div id="miniOrderList" class="divide-y divide-slate-100">
                         <!-- Order 1 -->
                         <article data-order-status="dikemas"
@@ -521,8 +484,8 @@
                 </section>
 
                 <!-- ================================================================
-                             PANEL 3: ALAMAT PENGIRIMAN (Garis Amplop Shopee + Form Edit)
-                             ================================================================ -->
+                                                         PANEL 3: ALAMAT PENGIRIMAN (Garis Amplop Shopee + Form Edit)
+                                                         ================================================================ -->
                 <section id="panel-alamat" role="tabpanel"
                     class="akun-panel hidden bg-white rounded-xl border border-slate-200/70 shadow-xs overflow-hidden">
                     <div class="shopee-envelope-line"></div>
@@ -551,7 +514,7 @@
                         </div>
 
                         <!-- Form Edit Alamat (Sesuai kolom alamat di tabel users) -->
-                        <!-- Laravel: <form action="{{ route('akun.alamat.update') }}" method="POST"> -->
+                        <!-- Laravel: <form action="{{-- route('akun.alamat.update') --}}}}" method="POST"> -->
                         <form id="addressForm" action="#" method="POST" class="space-y-4">
                             <!-- @csrf -->
                             <!-- @method('PUT') -->
@@ -571,8 +534,8 @@
                 </section>
 
                 <!-- ================================================================
-                             PANEL 4: UBAH PASSWORD (Show/Hide + Strength + Match Check)
-                             ================================================================ -->
+                                                         PANEL 4: UBAH PASSWORD (Show/Hide + Strength + Match Check)
+                                                         ================================================================ -->
                 <section id="panel-password" role="tabpanel"
                     class="akun-panel hidden bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-7">
                     <div class="pb-4 mb-6 border-b border-slate-100">
@@ -592,7 +555,7 @@
                             angka.</span>
                     </div>
 
-                    <!-- Laravel: <form action="{{ route('akun.password.update') }}" method="POST"> -->
+                    <!-- Laravel: <form action="{{-- route('akun.password.update') --}}}}" method="POST"> -->
                     <form id="passwordForm" action="#" method="POST" class="max-w-lg space-y-4">
                         <!-- @csrf -->
                         <!-- @method('PUT') -->
@@ -679,8 +642,8 @@
                 </section>
 
                 <!-- ================================================================
-                             PANEL 5: PENGATURAN & LAINNYA (Notifikasi, Keamanan, Bantuan, Logout)
-                             ================================================================ -->
+                                                         PANEL 5: PENGATURAN & LAINNYA (Notifikasi, Keamanan, Bantuan, Logout)
+                                                         ================================================================ -->
                 <section id="panel-pengaturan" role="tabpanel" class="akun-panel hidden space-y-4">
                     <!-- Notifikasi -->
                     <div class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6">
@@ -801,4 +764,95 @@
             </div>
         </div>
     </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabButtons = document.querySelectorAll('.akun-tab');
+            const panels = document.querySelectorAll('.akun-panel');
+            const orderTabs = document.querySelectorAll('.mini-order-tab');
+            const orderCards = document.querySelectorAll('.mini-order-card');
+            const orderEmpty = document.getElementById('miniOrderEmpty');
+
+            // Fungsi pindah panel utama (profil, pesanan, alamat, password, pengaturan)
+            function showTab(tabName) {
+                // Sembunyikan semua panel
+                panels.forEach(panel => {
+                    panel.classList.add('hidden');
+                });
+
+                // Tampilkan panel yang dipilih
+                const activePanel = document.getElementById('panel-' + tabName);
+                if (activePanel) {
+                    activePanel.classList.remove('hidden');
+                }
+
+                // Ubah gaya tombol sidebar yang aktif
+                tabButtons.forEach(btn => {
+                    const isActive = btn.dataset.tab === tabName;
+                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    btn.classList.toggle('bg-shopee-soft', isActive);
+                    btn.classList.toggle('text-shopee', isActive);
+                    btn.classList.toggle('font-semibold', isActive);
+                    btn.classList.toggle('text-slate-600', !isActive);
+                    btn.classList.toggle('font-medium', !isActive);
+                });
+            }
+
+            // Fungsi filter status pesanan (semua, dikemas, dikirim, selesai, dibatalkan)
+            function filterOrders(status) {
+                let visibleCount = 0;
+
+                orderTabs.forEach(tab => {
+                    const isActive = tab.dataset.filterOrder === status;
+                    tab.classList.toggle('border-shopee', isActive);
+                    tab.classList.toggle('text-shopee', isActive);
+                    tab.classList.toggle('font-bold', isActive);
+                    tab.classList.toggle('border-transparent', !isActive);
+                    tab.classList.toggle('text-slate-600', !isActive);
+                    tab.classList.toggle('font-medium', !isActive);
+                });
+
+                orderCards.forEach(card => {
+                    const match = status === 'semua' || card.dataset.orderStatus === status;
+                    card.classList.toggle('hidden', !match);
+                    if (match) visibleCount++;
+                });
+
+                if (orderEmpty) {
+                    orderEmpty.classList.toggle('hidden', visibleCount > 0);
+                }
+            }
+
+            // 1. Klik tombol tab di sidebar kiri
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showTab(btn.dataset.tab);
+                });
+            });
+
+            // 2. Klik tombol shortcut (Dikemas, Dikirim, Selesai, Dibatalkan, Alamat Utama, Ganti Password)
+            document.querySelectorAll('[data-tab-jump]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetTab = btn.dataset.tabJump;
+                    const orderFilter = btn.dataset.orderFilter;
+
+                    showTab(targetTab);
+
+                    if (orderFilter) {
+                        filterOrders(orderFilter);
+                    }
+
+                    // Scroll halus ke panel supaya langsung terlihat di layar HP
+                    const targetPanel = document.getElementById('panel-' + targetTab);
+                    targetPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            // 3. Klik tab filter status di dalam panel Pesanan Saya
+            orderTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    filterOrders(tab.dataset.filterOrder);
+                });
+            });
+        });
+    </script>
 @endsection

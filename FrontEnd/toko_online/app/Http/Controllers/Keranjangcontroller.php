@@ -45,6 +45,10 @@ class KeranjangController extends Controller
         return redirect()->route('login')->with('error', $pesan);
     }
 
+    function menujulogin(string $pesan, bool $halamanIni = false){
+        return $this->keLogin($pesan,$halamanIni);
+    }
+
     // Helper private untuk menyiapkan request HTTP ke Go dengan token yang sudah dipastikan string valid
     private function api(string $token)
     {
@@ -54,6 +58,10 @@ class KeranjangController extends Controller
         return Http::withToken($token)->asJson()->timeout(5);
     }
 
+    function apipublic(string $token){
+        return $this->api($token);
+    }
+
     // Helper private untuk mengambil URL dasar API Go; ": string" wajib mengembalikan teks
     private function baseUrl(): string
     {
@@ -61,6 +69,9 @@ class KeranjangController extends Controller
         return rtrim((string) config('services.go_api.url', ''), '/');
     }
 
+    function baseUrlpub(){
+       return $this->baseUrl();
+    }
     // Menampilkan halaman keranjang user yang sedang login (GET /keranjang)
     public function index()
     {
@@ -103,6 +114,14 @@ class KeranjangController extends Controller
         return view('keranjang.index', compact('items'));
     }
 
+    function count(){
+        $res = Http::get(config('services.go_api.url') . '/count');
+             $cartCount = $res->json('total', 0);
+
+             return view('layouts.app', compact('cartCount'));
+
+    }
+
     // Menambahkan produk ke keranjang dari halaman detail produk (POST /keranjang)
     public function store(Request $request)
     {
@@ -117,7 +136,7 @@ class KeranjangController extends Controller
             // produk_id wajib ada, bilangan bulat, minimal 1
             'produk_id' => 'required|integer|min:1',
             // jumlah boleh kosong ("" diubah Laravel jadi null oleh middleware bawaan), tapi kalau diisi wajib >= 1
-            'jumlah'    => 'nullable|integer|min:1',
+            'jumlah'    => 'required|integer|min:1',
         ]);
 
         // 3. Kirim POST JSON ke /keranjangs; tangkap ConnectionException kalau Go mati/timeout
@@ -126,7 +145,10 @@ class KeranjangController extends Controller
                 // (int) ubah teks angka dari HTML (misal "5") menjadi integer (5) agar cocok dengan struct Go
                 'produk_id' => (int) $data['produk_id'],
                 // Kalau null atau tidak dikirim, otomatis jadi 1 (tidak lagi berubah jadi 0 saat input "")
-                'jumlah'    => (int) ($data['jumlah'] ?? 1),
+                'jumlah'    => (int) ($data['jumlah'] ?? 1)
+                ,
+
+                // dd($data['jumlah'])
             ]);
         } catch (ConnectionException $e) {
             return back()->with('error', 'Server API sedang tidak bisa dihubungi.');

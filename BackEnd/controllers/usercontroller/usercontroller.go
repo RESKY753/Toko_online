@@ -19,6 +19,18 @@ func Index(c *gin.Context){
 
 }
 
+func IndexById(c *gin.Context){
+	var user models.User
+	Id := c.GetInt64("user_id")
+
+	if err := models.DB.Where("id = ?", Id).First(&user).Error; err != nil {
+		c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"message" : "user tidak ditemukan"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{ "user" : user})
+}
+
 func Create(c *gin.Context){
 	var user models.User
 

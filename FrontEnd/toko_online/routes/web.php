@@ -25,6 +25,7 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 Route::middleware(CekToken::class)->group(function () {
     // Logout memakai POST (bukan GET) agar aman dari logout tidak sengaja oleh link/prefetch
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/akun', [AuthController::class, 'Akun'])->name('akun.index');
 
     // Semua route keranjang yang otomatis dilewatkan ke CekToken sebelum masuk ke KeranjangController
     Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
@@ -32,5 +33,5 @@ Route::middleware(CekToken::class)->group(function () {
     Route::put('/keranjang', [KeranjangController::class, 'update'])->name('keranjang.update');
     Route::delete('/keranjang', [KeranjangController::class, 'destroy'])->name('keranjang.destroy');
 
-    Route::get('/pesanan', [Pesanancontroller::class, 'index'])->name('pesanan.index');
+    Route::post('/pesanan', [Pesanancontroller::class, 'show'])->name('pesanan.show');
 });

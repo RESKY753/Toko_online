@@ -74,39 +74,46 @@
         .banner-slide {
             transition: opacity 0.45s ease;
         }
+
         .shopee-header {
             background: linear-gradient(180deg, #F53D2D 0%, #FF6633 100%);
         }
+
         /* Garis amplop merah-biru khas alamat Shopee */
         .shopee-envelope-line {
             height: 3px;
             width: 100%;
-            background-image: repeating-linear-gradient(
-                45deg,
-                #6FA6D6 0px, #6FA6D6 33px,
-                transparent 33px, transparent 41px,
-                #F18D9B 41px, #F18D9B 74px,
-                transparent 74px, transparent 82px
-            );
+            background-image: repeating-linear-gradient(45deg,
+                    #6FA6D6 0px, #6FA6D6 33px,
+                    transparent 33px, transparent 41px,
+                    #F18D9B 41px, #F18D9B 74px,
+                    transparent 74px, transparent 82px);
         }
-        .reveal {
-            opacity: 0;
-            transform: translateY(14px);
-            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .reveal.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
+
         @keyframes panelFade {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
+
         .panel-animate {
             animation: panelFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 
     {{-- Wadah CSS khusus per halaman lewat @push('styles') --}}
@@ -119,113 +126,111 @@
          HEADER UTAMA KHAS SHOPEE (Sticky)
          ================================================================ -->
     @if (request()->routeIs('home', 'produk.*'))
-            <header class="sticky top-0 z-40 shopee-header text-white shadow-md">
-                <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <header class="sticky top-0 z-40 shopee-header text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
-                    {{-- Baris Utilitas Atas (Desktop & Tablet) --}}
-                    <div
-                        class="hidden sm:flex items-center justify-between h-8 text-[12px] text-white/90 border-b border-white/10">
-                        <div class="flex items-center gap-3">
-                            <a href="#rekomendasi" class="hover:text-white transition-colors">Seller Centre</a>
-                            <span class="w-px h-3 bg-white/30"></span>
-                            <a href="#kategori" class="hover:text-white transition-colors">Kategori Pilihan</a>
-                            <span class="w-px h-3 bg-white/30"></span>
-                            <a href="#flash-sale" class="hover:text-white transition-colors">Flash Sale Harian</a>
-                        </div>
-
-                        <div class="flex items-center gap-4">
-                            <a href="pesanan/index.blade.php"
-                                class="inline-flex items-center gap-1 hover:text-white transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                                </svg>
-                                Notifikasi
-                            </a>
-                            <a href="#keunggulan" class="hover:text-white transition-colors">Bantuan</a>
-                            <span class="w-px h-3 bg-white/30"></span>
-
-                            {{-- Laravel Auth Toggle: --}}
-                            <!-- @auth ...
-        @else
-        ... @endauth -->
-                            <a href="auth/register.blade.php"
-                                class="font-semibold hover:text-white transition-colors">Daftar</a>
-                            <span class="w-px h-3 bg-white/30"></span>
-                            <a href="auth/login.blade.php" class="font-semibold hover:text-white transition-colors">Log
-                                In</a>
-                        </div>
+                {{-- Baris Utilitas Atas (Desktop & Tablet) --}}
+                <div
+                    class="hidden sm:flex items-center justify-between h-8 text-[12px] text-white/90 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <a href="#rekomendasi" class="hover:text-white transition-colors">Seller Centre</a>
+                        <span class="w-px h-3 bg-white/30"></span>
+                        <a href="#kategori" class="hover:text-white transition-colors">Kategori Pilihan</a>
+                        <span class="w-px h-3 bg-white/30"></span>
+                        <a href="#flash-sale" class="hover:text-white transition-colors">Flash Sale Harian</a>
                     </div>
 
-                    {{-- Baris Utama: Logo + Search Bar Besar + Keranjang --}}
-                    {{-- justify-between menjaga logo di kiri & keranjang di kanan saat search bar disembunyikan --}}
-                    <div class="py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-6">
-                        {{-- Logo Brand --}}
-                        {{-- Laravel: <a href="{{ route('home') }}"> --}}
-                            <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0 group">
-                                <span
-                                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-shopee flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                                    <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
-                                        <path
-                                            d="M12 2a4 4 0 0 0-4 4H5a1 1 0 0 0-1 1.08l1.2 13A2 2 0 0 0 7.19 22h9.62a2 2 0 0 0 1.99-1.92l1.2-13A1 1 0 0 0 19 6h-3a4 4 0 0 0-4-4Zm0 2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2Zm0 6c1.66 0 3 .9 3 2.15 0 1.1-.88 1.72-2.22 2.02l-1.08.25c-.58.13-.88.34-.88.7 0 .42.5.73 1.24.73.82 0 1.38-.35 1.56-.88l1.56.45c-.34 1.2-1.48 1.96-3.12 1.96-1.76 0-3-.94-3-2.25 0-1.15.86-1.76 2.2-2.06l1.08-.24c.58-.13.9-.32.9-.68 0-.4-.46-.68-1.14-.68-.74 0-1.26.32-1.44.82l-1.54-.48C9.32 10.7 10.42 10 12 10Z" />
-                                    </svg>
-                                </span>
-                                <span class="hidden sm:flex flex-col leading-none">
-                                    <span class="text-xl font-extrabold tracking-tight">PasarKita</span>
-                                    <span class="text-[10px] font-medium text-white/80 tracking-wide">Official
-                                        Marketplace</span>
-                                </span>
-                            </a>
-
-                            {{-- Search Bar hanya tampil di route home & produk.* (sesuaikan dengan ->name() di routes/web.php)
-                            --}}
-
-                            {{-- Search Bar Besar di Tengah --}}
-                            {{-- Laravel: <form action="{{-- route('produk.search')" method="GET"> --}}
-                                <form action="" method="GET" class="flex-1 min-w-0">
-                                    <div class="bg-white rounded-md p-1 flex items-center shadow-sm">
-                                        <input type="search" name="q"
-                                            placeholder="Cari headphone, jam tangan, tumbler, tas kerja..."
-                                            class="w-full h-8 sm:h-9 px-3 text-[13px] sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none bg-transparent min-w-0">
-                                        <button type="submit" aria-label="Cari produk"
-                                            class="h-8 sm:h-9 px-4 sm:px-6 rounded-[4px] bg-shopee hover:bg-shopee-dark active:scale-95 text-white flex items-center justify-center transition shrink-0">
-                                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor"
-                                                stroke-width="2.4" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                    d="m21 21-4.35-4.35m1.85-5.15a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    {{-- Kata kunci populer ala Shopee --}}
-                                    <div class="hidden md:flex items-center gap-3 mt-1.5 text-[11px] text-white/90 truncate">
-                                        <a href="#rekomendasi" class="hover:underline">Headphone ANC</a>
-                                        <a href="#rekomendasi" class="hover:underline">Jam Tangan Pria</a>
-                                        <a href="#rekomendasi" class="hover:underline">Tas Ransel Anti Air</a>
-                                        <a href="#rekomendasi" class="hover:underline">Lampu Meja LED</a>
-                                        <a href="#rekomendasi" class="hover:underline">Tumbler 500ml</a>
-                                        <a href="#rekomendasi" class="hover:underline">Sneakers Minimalis</a>
-                                    </div>
-                                </form>
-                                {{-- Ikon Keranjang dengan Badge --}}
-                                {{-- Laravel: <a href=""> --}}
-                                    <a href="{{ route('keranjang.index') }}" aria-label="Keranjang Belanja"
-                                        class="relative p-2 rounded-xl hover:bg-white/15 active:scale-95 transition shrink-0">
-                                        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-                                        </svg>
-                                        @if (($cartCount ?? 0) > 0)
-                                            {{ $cartCount }}
-                                        @endif
-                                        <span
-                                            class="absolute top-0.5 right-0 min-w-[20px] h-[18px] px-1 rounded-full bg-white text-shopee text-[11px] font-bold flex items-center justify-center border border-shopee shadow-sm tabular-nums leading-none">
-                                            3
-                                        </span>
-                                    </a>
+                    <div class="flex items-center gap-4">
+                        <a href="pesanan/index.blade.php"
+                            class="inline-flex items-center gap-1 hover:text-white transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                            </svg>
+                            Notifikasi
+                        </a>
+                        <a href="#keunggulan" class="hover:text-white transition-colors">Bantuan</a>
+                        <span class="w-px h-3 bg-white/30"></span>
+                        <a href="auth/register.blade.php"
+                            class="font-semibold hover:text-white transition-colors">Daftar</a>
+                        <span class="w-px h-3 bg-white/30"></span>
+                        <a href="auth/login.blade.php" class="font-semibold hover:text-white transition-colors">Log
+                            In</a>
                     </div>
                 </div>
-            </header>
+
+                {{-- Baris Utama: Logo + Search Bar Besar + Keranjang --}}
+                {{-- justify-between menjaga logo di kiri & keranjang di kanan saat search bar disembunyikan --}}
+                <div class="py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-6">
+                    {{-- Logo Brand --}}
+                    {{-- Laravel: <a href="{{ route('home') }}"> --}}
+                    <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0 group">
+                        <span
+                            class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-shopee flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 2a4 4 0 0 0-4 4H5a1 1 0 0 0-1 1.08l1.2 13A2 2 0 0 0 7.19 22h9.62a2 2 0 0 0 1.99-1.92l1.2-13A1 1 0 0 0 19 6h-3a4 4 0 0 0-4-4Zm0 2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2Zm0 6c1.66 0 3 .9 3 2.15 0 1.1-.88 1.72-2.22 2.02l-1.08.25c-.58.13-.88.34-.88.7 0 .42.5.73 1.24.73.82 0 1.38-.35 1.56-.88l1.56.45c-.34 1.2-1.48 1.96-3.12 1.96-1.76 0-3-.94-3-2.25 0-1.15.86-1.76 2.2-2.06l1.08-.24c.58-.13.9-.32.9-.68 0-.4-.46-.68-1.14-.68-.74 0-1.26.32-1.44.82l-1.54-.48C9.32 10.7 10.42 10 12 10Z" />
+                            </svg>
+                        </span>
+                        <span class="hidden sm:flex flex-col leading-none">
+                            <span class="text-xl font-extrabold tracking-tight">PasarKita</span>
+                            <span class="text-[10px] font-medium text-white/80 tracking-wide">Official
+                                Marketplace</span>
+                        </span>
+                    </a>
+
+                    {{-- Search Bar hanya tampil di route home & produk.* (sesuaikan dengan ->name() di routes/web.php)
+                            --}}
+
+                    {{-- Search Bar Besar di Tengah --}}
+                    {{-- Laravel: <form action="{{-- route('produk.search')" method="GET"> --}}
+                    <form action="" method="GET" class="flex-1 min-w-0">
+                        <div class="bg-white rounded-md p-1 flex items-center shadow-sm">
+                            <input type="search" name="q"
+                                placeholder="Cari headphone, jam tangan, tumbler, tas kerja..."
+                                class="w-full h-8 sm:h-9 px-3 text-[13px] sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none bg-transparent min-w-0">
+                            <button type="submit" aria-label="Cari produk"
+                                class="h-8 sm:h-9 px-4 sm:px-6 rounded-[4px] bg-shopee hover:bg-shopee-dark active:scale-95 text-white flex items-center justify-center transition shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor"
+                                    stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="m21 21-4.35-4.35m1.85-5.15a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+                                </svg>
+                            </button>
+                        </div>
+                        {{-- Kata kunci populer ala Shopee --}}
+                        <div class="hidden md:flex items-center gap-3 mt-1.5 text-[11px] text-white/90 truncate">
+                            <a href="#rekomendasi" class="hover:underline">Headphone ANC</a>
+                            <a href="#rekomendasi" class="hover:underline">Jam Tangan Pria</a>
+                            <a href="#rekomendasi" class="hover:underline">Tas Ransel Anti Air</a>
+                            <a href="#rekomendasi" class="hover:underline">Lampu Meja LED</a>
+                            <a href="#rekomendasi" class="hover:underline">Tumbler 500ml</a>
+                            <a href="#rekomendasi" class="hover:underline">Sneakers Minimalis</a>
+                        </div>
+                    </form>
+                    {{-- Ikon Keranjang dengan Badge --}}
+                    {{-- Laravel: <a href=""> --}}
+                    <a href="{{ route('keranjang.index') }}" aria-label="Keranjang Belanja"
+                        class="relative p-2 rounded-xl hover:bg-white/15 active:scale-95 transition shrink-0">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+                        </svg>
+
+                        <span
+                            class="absolute top-0.5 right-0 min-w-[20px] h-[18px] px-1 rounded-full bg-white text-shopee text-[11px] font-bold flex items-center justify-center border border-shopee shadow-sm tabular-nums leading-none">
+                            @if (($cartCount ?? 0) > 0)
+                                {{ $cartCount }}
+                            @else
+                            0
+                            @endif
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </header>
     @endif
 
     {{-- Modal Popup Notifikasi (mulai tersembunyi, masuk halus setelah delay 1 detik) --}}
@@ -243,12 +248,14 @@ $flashMsg = $isError ? $flashErr : session('success');
                 <div
                     class="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4 {{ $isError ? 'bg-red-50 text-red-500 ring-8 ring-red-50/60' : 'bg-emerald-50 text-emerald-500 ring-8 ring-emerald-50/60' }}">
                     @if ($isError)
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
                         </svg>
                     @else
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                         </svg>
                     @endif
@@ -275,7 +282,8 @@ $flashMsg = $isError ? $flashErr : session('success');
          BOTTOM NAVIGATION MENGAMBANG (Status aktif otomatis sesuai route/URL)
          ================================================================ -->
     @php
-$navBase = 'flex flex-col items-center justify-center w-[72px] sm:w-[88px] py-1.5 rounded-xl transition-all active:scale-95';
+$navBase =
+    'flex flex-col items-center justify-center w-[72px] sm:w-[88px] py-1.5 rounded-xl transition-all active:scale-95';
 $navAktif = 'text-shopee bg-shopee-soft font-semibold';
 $navNormal = 'text-slate-600 hover:text-shopee hover:bg-shopee-soft/60 font-medium';
 
@@ -283,8 +291,9 @@ $navNormal = 'text-slate-600 hover:text-shopee hover:bg-shopee-soft/60 font-medi
 $isHome = request()->routeIs('home', 'produk.*') || request()->is('/', 'produk', 'produk/*');
 $isKeranjang = request()->routeIs('keranjang.*') || request()->is('keranjang', 'keranjang/*');
 $isPesanan = request()->routeIs('pesanan.*') || request()->is('pesanan', 'pesanan/*');
-$isAkun = request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun.*', 'profil.*')
-    || request()->is('login', 'register', 'akun', 'akun/*', 'profil', 'profil/*');
+$isAkun =
+    request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun.*', 'profil.*') ||
+    request()->is('login', 'register', 'akun', 'akun/*', 'profil', 'profil/*');
     @endphp
     <nav aria-label="Navigasi Utama"
         class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_10px_30px_rgba(15,23,42,0.12)] rounded-2xl px-2 py-1.5 flex items-center justify-center gap-1 sm:gap-2">
@@ -308,17 +317,17 @@ $isAkun = request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun
 
         <a href="{{ route('keranjang.index') }}" @if ($isKeranjang) aria-current="page" @endif
             class="relative {{ $navBase }} {{ $isKeranjang ? $navAktif : $navNormal }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="{{ $isKeranjang ? '2.4' : '2' }}"
-                viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                stroke-width="{{ $isKeranjang ? '2.4' : '2' }}" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
             </svg>
             <span
-                class="absolute top-1 right-4 min-w-[16px] h-[16px] px-1 rounded-full bg-shopee text-white text-[9px] font-bold flex items-center justify-center tabular-nums">3</span>
+                class="absolute top-1 right-4 min-w-[16px] h-[16px] px-1 rounded-full bg-shopee text-white text-[9px] font-bold flex items-center justify-center tabular-nums">{{ $cartCount }}</span>
             <span class="text-[10px] sm:text-[11px] mt-0.5">Keranjang</span>
         </a>
 
-        <a href="pesanan/index.blade.php" @if ($isPesanan) aria-current="page" @endif
+        <a href="" @if ($isPesanan) aria-current="page" @endif
             class="{{ $navBase }} {{ $isPesanan ? $navAktif : $navNormal }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="{{ $isPesanan ? '2.4' : '2' }}"
                 viewBox="0 0 24 24">
@@ -328,7 +337,7 @@ $isAkun = request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun
             <span class="text-[10px] sm:text-[11px] mt-0.5">Pesanan</span>
         </a>
 
-        <a href="auth/login.blade.php" @if ($isAkun) aria-current="page" @endif
+        <a href="{{ route('akun.index') }}" @if ($isAkun) aria-current="page" @endif
             class="{{ $navBase }} {{ $isAkun ? $navAktif : $navNormal }}">
             @if ($isAkun)
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -424,7 +433,7 @@ $isAkun = request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun
                     flashModal.classList.remove('opacity-0', 'pointer-events-none');
                     flashCard?.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
                     closeBtn?.focus();
-                }, 1000);
+                }, 500);
                 const closeModal = () => {
                     clearTimeout(openTimer);
                     flashModal.remove();

@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 // Request dipakai untuk membaca & memvalidasi input dari form HTML
+
+use Carbon\Laravel\ServiceProvider;
 use Illuminate\Http\Request;
 // Http facade dipakai untuk menembak endpoint API Go (mirip fungsi fetch/curl)
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
+
 
 class AuthController extends Controller
 {
@@ -98,4 +102,53 @@ class AuthController extends Controller
         // Kembalikan user ke halaman login
         return redirect()->route('login');
     }
+
+    // Mendefinisikan method publik akun() agar bisa dipanggil langsung oleh route Laravel
+public function akun()
+{
+    // Membuat objek baru dari KeranjangController supaya kita bisa meminjam method helper-nya (keLogin, api, baseUrl)
+    $Keranjangcontroller = new KeranjangController();
+
+    // Mengambil token JWT yang sebelumnya disimpan di session saat user berhasil login
+    $token = session('token');
+
+    // Mengecek apakah token bukan teks (!is_string) atau kosong (''); jika ya, user dianggap belum login
+    if (!is_string($token) || $token === '') {
+        // Memanggil method keLogin() dari objek $Keranjangcontroller (tanpa $this->) untuk redirect ke halaman login
+        return $Keranjangcontroller->menujulogin('Silakan login terlebih dahulu.', true);
+    }
+
+    // Membungkus request HTTP dengan try-catch agar Laravel tidak error 500 jika server Go mati atau timeout
+    try {
+        // Memanggil helper api($token) untuk membawa Bearer token, lalu mengirim HTTP GET ke endpoint /usersbyid di Go
+        $res = $Keranjangcontroller->apipublic($token)->get($Keranjangcontroller->baseUrlpub() . '/usersbyid');
+    // Menangkap error koneksi jaringan (misalnya server Go belum dijalankan atau port salah)
+    } catch (ConnectionException $e) {
+        // Menitipkan pesan error sementara khusus untuk tampilan halaman ini saja (tidak terbawa saat refresh berikutnya)
+        session()->now('error', 'Server API sedang tidak bisa dihubungi.');
+        // Tetap merender view Akun.index dengan data $items kosong agar tidak crash saat ditampilkan di Blade
+        return view('Akun.index', ['items' => []]);
+    }
+
+    // Mengecek apakah server Go membalas status HTTP 401 (Unauthorized), artinya token tidak valid atau kedaluwarsa
+    if ($res->status() === 401) {
+        // Arahkan ulang ke halaman login sambil menyimpan URL tujuan sebelumnya (parameter true)
+        return $Keranjangcontroller->menujulogin('Sesi kamu sudah habis, silakan login ulang.', true);
+    }
+
+    // Mengecek apakah response gagal (status HTTP 4xx atau 5xx selain 401, misalnya 404 atau 500)
+    if ($res->failed()) {
+        // Ambil pesan error dari key 'message' JSON Go; jika tidak ada, pakai teks cadangan di sebelah kanan ??
+        session()->now('error', $res->json('message') ?? 'Gagal memuat informasi.');
+        // Set $items menjadi array kosong agar view Blade tidak error saat mengakses variabel $items
+        $items = [];
+    // Jika request berhasil (status HTTP 2xx, misalnya 200 OK)
+    } else {
+        // Ambil isi key 'user' dari JSON balasan Go; jika nilainya null, ubah jadi array kosong []
+        $items = $res->json('user') ?? [];
+    }
+
+    // Menampilkan file view resources/views/Akun/index.blade.php sambil mengirim variabel $items
+    return view('Akun.index', compact('items'));
+}
 }

@@ -27,6 +27,7 @@ func SetupRoutes(r *gin.Engine) {
 	auth.GET("/users", usercontroller.Index)
 	auth.POST("/users", usercontroller.Create)
 	auth.GET("/users/:id", usercontroller.Edit)
+	auth.GET("/usersbyid", usercontroller.IndexById)
 	auth.PUT("/users/:id", usercontroller.Update)
 	auth.DELETE("/users/:id", usercontroller.Delete)
 
@@ -40,6 +41,8 @@ func SetupRoutes(r *gin.Engine) {
 	auth.POST("/keranjangs", keranjangcontroller.Create)
 	auth.PUT("/keranjangs", keranjangcontroller.Update)
 	auth.DELETE("/keranjangs", keranjangcontroller.Delete)
+	// Pastikan route /count ditaruh di dalam grup yang sudah pakai middleware JWT
+	auth.GET("/count", keranjangcontroller.Count)
 
 	//==============================pesanan============================
 	auth.GET("/pesanans", pesanancontroller.Index)

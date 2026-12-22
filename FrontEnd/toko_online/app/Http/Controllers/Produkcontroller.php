@@ -16,6 +16,7 @@ class ProdukController extends Controller
         // Kalau request sukses, ambil isi key 'produk'; kalau tidak dibungkus 'produk', ambil JSON utuhnya; kalau gagal/kosong, pakai array kosong []
         $produks = $res->successful() ? ($res->json('produk') ?? $res->json() ?? []) : [];
 
+
         // compact('produks') mengubah variabel menjadi array ['produks' => $produks] lalu dikirim ke home.blade.php
         return view('home', compact('produks'));
     }

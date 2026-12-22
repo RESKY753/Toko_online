@@ -80,7 +80,7 @@
                                      class="thumb-btn aspect-square rounded-md overflow-hidden bg-slate-100 transition {{ $var['src'] === $gambarUtama ? 'border-2 border-shopee' : 'border border-slate-200 hover:border-shopee' }}">
                                      <img src="{{ $var['src'] }}" alt="{{ $var['label'] }}"
                                          class="w-full h-full object-cover" {{-- Kalau foto
-                                            variasi error/404, hapus tombol ini; kalau semua tombol habis, hapus sekalian wadahnya --}}
+                                                    variasi error/404, hapus tombol ini; kalau semua tombol habis, hapus sekalian wadahnya --}}
                                          onerror="const btn = this.closest('.thumb-btn'); const wrap = document.getElementById('thumbList'); if (btn) btn.remove(); if (wrap && wrap.children.length === 0) wrap.remove();">
                                  </button>
                              @endforeach
@@ -112,7 +112,7 @@
                              {{ number_format($produk['harga'], 0, ',', '.') }}
                          </span>
                          {{-- <span class="bg-shopee text-white text-[10px] font-bold uppercase px-1.5 py-0.5 rounded">35%
-                                     OFF</span> --}}
+                                             OFF</span> --}}
                      </div>
 
                      {{-- Info Pengiriman --}}
@@ -189,10 +189,10 @@
                                  </svg>
                                  Masukkan Keranjang
                              </button>
-                             <a href="{{ route('pesanan.index') }}"
+                             <button type="submit" formaction="{{ route('pesanan.show') }}"
                                  class="flex-1 h-12 rounded-md bg-shopee hover:bg-shopee-dark text-white font-semibold text-sm flex items-center justify-center shadow-sm transition active:scale-[0.98]">
                                  Beli Sekarang
-                             </a>
+                             </button>
                          </div>
                      </form>
                  </div>
@@ -258,78 +258,72 @@
          </section>
      </main>
      <script>
+         // Jalankan kode setelah seluruh elemen HTML selesai dimuat oleh browser
          document.addEventListener('DOMContentLoaded', () => {
-             const mainImg = document.getElementById('mainImg');
-             const mainPlaceholder = document.getElementById('mainPlaceholder');
-             const thumbList = document.getElementById('thumbList');
-
-             // Kalau produk tidak punya variasi, langsung berhenti tanpa error
-             if (!thumbList || !mainImg) return;
-
-             thumbList.addEventListener('click', (e) => {
-                 const btn = e.target.closest('.thumb-btn');
-                 if (!btn || !btn.dataset.img) return;
-
-                 // Ganti gambar utama ke gambar variasi yang diklik
-                 mainImg.src = btn.dataset.img;
-                 mainImg.alt = btn.dataset.label || mainImg.alt;
-                 mainImg.classList.remove('hidden');
-                 if (mainPlaceholder) mainPlaceholder.classList.add('hidden');
-
-                 // Pindahkan border oranye aktif ke tombol yang dipilih
-                 thumbList.querySelectorAll('.thumb-btn').forEach((el) => {
-                     const aktif = el === btn;
-                     el.classList.toggle('border-2', aktif);
-                     el.classList.toggle('border-shopee', aktif);
-                     el.classList.toggle('border', !aktif);
-                     el.classList.toggle('border-slate-200', !aktif);
-                     el.classList.toggle('hover:border-shopee', !aktif);
-                 });
-             });
-         });
-
-         document.addEventListener('DOMContentLoaded', () => {
+             // Ambil elemen input angka kuantitas berdasarkan id="qtyInput"
              const qtyInput = document.getElementById('qtyInput');
+             // Ambil tombol kurang (−) berdasarkan id="qtyMinus"
              const qtyMinus = document.getElementById('qtyMinus');
+             // Ambil tombol tambah (+) berdasarkan id="qtyPlus"
              const qtyPlus = document.getElementById('qtyPlus');
 
+             // Jika salah satu elemen tidak ditemukan di halaman, hentikan script agar tidak error
              if (!qtyInput || !qtyMinus || !qtyPlus) return;
 
-             const min = parseInt(qtyInput.min, 10) || 0;
-             const max = parseInt(qtyInput.max, 10) || 0;
+             // Ambil nilai atribut max (stok produk) lalu ubah ke integer; jika kosong/bukan angka, jadikan null
+             const rawMax = parseInt(qtyInput.getAttribute('max'), 10);
+             // Cek apakah atribut max berupa angka valid dan lebih besar dari 0
+             const hasStockLimit = !isNaN(rawMax) && rawMax > 0;
+             // Batas minimal pembelian selalu 1 (supaya tidak pernah tersimpan 0)
+             const min = 1;
+             // Jika ada batas stok valid pakai rawMax; kalau tidak, pakai Infinity agar user tetap bisa klik +
+             const max = hasStockLimit ? rawMax : Infinity;
 
+             // Fungsi untuk memvalidasi dan memperbarui tampilan angka serta status tombol +/-
              function updateQty() {
-                 if (max <= 0) {
-                     qtyInput.value = 0;
-                     qtyMinus.disabled = true;
-                     qtyPlus.disabled = true;
-                     return;
-                 }
-
+                 // Baca nilai saat ini di dalam kotak input dan ubah ke integer
                  let val = parseInt(qtyInput.value, 10);
+
+                 // Jika input kosong, bukan angka (NaN), atau kurang dari min (1), paksa kembali ke min (1)
                  if (isNaN(val) || val < min) val = min;
+
+                 // Jika nilai melebihi batas stok maksimal, paksa turun ke nilai max
                  if (val > max) val = max;
 
+                 // Tulis kembali nilai yang sudah aman ke dalam kotak input (agar ini yang terkirim ke server)
                  qtyInput.value = val;
+
+                 // Matikan (disable) tombol kurang (−) jika jumlah sudah di angka minimal (1)
                  qtyMinus.disabled = val <= min;
+
+                 // Matikan (disable) tombol tambah (+) jika stok terbatas dan jumlah sudah mencapai maksimal
                  qtyPlus.disabled = val >= max;
              }
 
+             // Pasang pendengar klik pada tombol kurang (−)
              qtyMinus.addEventListener('click', () => {
+                 // Ambil nilai angka sekarang (kalau kosong/error anggap 1)
                  const val = parseInt(qtyInput.value, 10) || min;
+                 // Kurangi 1 dari nilai sekarang lalu simpan ke input
                  qtyInput.value = val - 1;
+                 // Panggil updateQty() untuk memastikan nilai tidak turun di bawah 1 dan atur tombol disabled
                  updateQty();
              });
 
+             // Pasang pendengar klik pada tombol tambah (+)
              qtyPlus.addEventListener('click', () => {
+                 // Ambil nilai angka sekarang (kalau kosong/error anggap 1)
                  const val = parseInt(qtyInput.value, 10) || min;
+                 // Tambah 1 ke nilai sekarang lalu simpan ke input
                  qtyInput.value = val + 1;
+                 // Panggil updateQty() untuk memastikan nilai tidak melebihi stok dan atur tombol disabled
                  updateQty();
              });
 
-             // Jaga-jaga kalau user mengetik manual angka minus atau melebihi stok
+             // Jika user mengetik angka secara manual di kotak input lalu pindah fokus, rapikan ulang nilainya
              qtyInput.addEventListener('change', updateQty);
 
+             // Panggil updateQty() sekali saat halaman pertama kali dibuka agar nilai awal langsung 1 (bukan 0)
              updateQty();
          });
      </script>
