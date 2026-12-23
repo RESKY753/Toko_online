@@ -189,7 +189,7 @@
                                  </svg>
                                  Masukkan Keranjang
                              </button>
-                             <button type="submit" formaction="{{ route('pesanan.show') }}"
+                             <button type="submit" formaction="{{ route('pesanan.show') }}" formmethod="GET"
                                  class="flex-1 h-12 rounded-md bg-shopee hover:bg-shopee-dark text-white font-semibold text-sm flex items-center justify-center shadow-sm transition active:scale-[0.98]">
                                  Beli Sekarang
                              </button>

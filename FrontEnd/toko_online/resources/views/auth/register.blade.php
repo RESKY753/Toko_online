@@ -29,10 +29,9 @@
                             di PasarKita.</p>
                     </div>
 
-                    {{-- Laravel: <form action="{{ route('register.post') }}" method="POST"> --}}
-                        {{-- Sesuai ERD tabel users: username, email, password, no_hp, alamat, jenis_kelamin --}}
-                        <form action="#" method="POST" class="space-y-4">
-                            {{-- @csrf --}}
+
+                        <form action="{{ route('register.post') }}" method="POST" class="space-y-4">
+                            @csrf
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="username"

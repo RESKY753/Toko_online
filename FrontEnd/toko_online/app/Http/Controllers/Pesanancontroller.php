@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
 class Pesanancontroller extends Controller
 {
-    
     public function show(Request $request)
     {
         // Mengambil token JWT milik user yang tersimpan di session saat login
@@ -138,5 +140,74 @@ class Pesanancontroller extends Controller
 
         // Menampilkan halaman checkout sambil mengirim $items, $totalHarga, dan $user
         return view('pesanan.checkout', compact('items', 'totalHarga', 'user'));
+    }
+
+    public function store(Request $request)
+    {
+        // Membuat fungsi store untuk memproses checkout, menerima data form lewat $request
+        // Kurung kurawal pembuka fungsi store
+        $request->validate([
+            // Memulai validasi data yang dikirim dari form sebelum diproses
+            'produk_id' => 'required|integer', // produk_id wajib diisi dan harus berupa angka bulat
+            'qty' => 'required|integer|min:1', // qty wajib diisi, angka bulat, dan minimal 1
+            'alamat' => 'required|string', // alamat wajib diisi dan harus berupa teks (string)
+        ]); // Penutup aturan validasi
+
+        $token = session('token'); // Mengambil token JWT yang sebelumnya disimpan di session saat user login ke API Go
+
+        $response = Http::withToken($token) // Menyiapkan HTTP client Laravel dengan header Authorization: Bearer <token>
+            ->post('http://localhost:8080/api/pesanans', [
+                // Mengirim HTTP POST ke endpoint pembuatan pesanan di backend Go
+                'produk_id' => (int) $request->produk_id, // Mengubah produk_id jadi integer (karena dari form HTML selalu string) agar cocok dengan int64 di Go
+                'qty' => (int) $request->qty, // Mengubah qty jadi integer agar tidak ditolak oleh validasi JSON di Go
+                'alamat' => $request->alamat, // Mengirim teks alamat pengiriman ke Go
+            ]); // Penutup body JSON dan pengiriman request POST
+
+        if ($response->failed()) {
+            // Mengecek apakah response dari Go gagal (status HTTP 4xx atau 5xx)
+            $pesanError = $response->json('error') ?? 'Gagal membuat pesanan'; // Ambil pesan dari key "error" JSON Go; jika kosong pakai teks default
+            return back()->with('error', $pesanError); // Kembalikan user ke halaman sebelumnya sambil membawa pesan error di flash session
+        } // Penutup blok if gagal
+
+        $redirectUrl = $response->json('redirect_url'); // Mengambil nilai redirect_url (link halaman bayar Midtrans) dari JSON balasan Go
+
+        if ($redirectUrl) {
+            // Mengecek apakah redirect_url benar-benar ada dan tidak kosong
+            return redirect()->away($redirectUrl); // Mengarahkan browser user ke domain luar (halaman pembayaran Midtrans)
+        } // Penutup blok if redirectUrl
+
+        return back()->with('error', 'Link pembayaran Midtrans tidak ditemukan'); // Jika redirect_url ternyata kosong, balik ke halaman sebelumnya dengan pesan error
+    } // Penutup fungsi store
+
+    public function pesanan($encryptedOrderId)
+    {
+        try {
+            $orderId = Crypt::decryptString($encryptedOrderId);
+        } catch (DecryptException $e) {
+            return redirect()
+                ->route('akun.index', ['status' => 'semua'])
+                ->with('error', 'Link pesanan tidak valid.');
+        }
+        
+
+        $Keranjangcontroller = new KeranjangController();
+        $token = session('token');
+
+        if (!is_string($token) || $token === '') {
+            return $Keranjangcontroller->menujulogin('Silakan login terlebih dahulu.', true);
+        }
+
+        $res = $Keranjangcontroller->apipublic($token)->get($Keranjangcontroller->baseUrlpub() . '/pesanans/' . $orderId);
+
+        if ($res->failed()) {
+            return redirect()
+                ->route('akun.index', ['status' => 'semua'])
+                ->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        $pesanan = $res->json('pesanan') ?? [];
+
+
+        return view('pesanan.show', compact('pesanan'));
     }
 }

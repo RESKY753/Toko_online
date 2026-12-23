@@ -1,6 +1,7 @@
 package usercontroller
 
 import (
+	"log"
 	"net/http"
 	"time"
 
@@ -102,27 +103,104 @@ func Edit(c *gin.Context){
 	c.JSON(http.StatusOK, gin.H{"user": &user})
 }
 
-func Update(c *gin.Context){
-	var user models.User
+type UpdateUserInput struct {
+	Username     *string `json:"username"`
+	Email        *string `json:"email"`
+	NoHP         *string `json:"no_hp"`
+	JenisKelamin *string `json:"jenis_kelamin"`
+	Alamat       *string `json:"alamat"`
+}
 
-	id := c.Param("id")
+func Update(c *gin.Context) {
+	userID := c.GetInt64("user_id")
+	if userID == 0 {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "unauthorized"})
+		return
+	}
 
-	if err := c.ShouldBindJSON(&user); err != nil {
+	var input UpdateUserInput
+	if err := c.ShouldBindJSON(&input); err != nil {
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": err.Error()})
 		return
 	}
 
-	if err := models.DB.Model(&user).Where("id = ?", id).Updates(&user).Error; err != nil {
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "Username sudah digunakan"})
+	// Hanya masukkan field yang benar-benar dikirim (cegah mass assignment)
+	updates := map[string]any{}
+	if input.Username != nil {
+		updates["username"] = *input.Username
+	}
+	if input.Email != nil {
+		updates["email"] = *input.Email
+	}
+	if input.NoHP != nil {
+		updates["no_hp"] = *input.NoHP
+	}
+	if input.JenisKelamin != nil {
+		updates["jenis_kelamin"] = *input.JenisKelamin
+	}
+	if input.Alamat != nil {
+		updates["alamat"] = *input.Alamat
+	}
+
+	if len(updates) == 0 {
+		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "tidak ada data yang dikirim"})
 		return
 	}
 
-	if models.DB.Model(&user).Where("id = ?", id).Updates(&user).RowsAffected == 0 {
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message" : "tidak dapat mengubah data"})
+	// Jalankan Updates CUKUP 1 KALI
+	result := models.DB.Model(&models.User{}).Where("id = ?", userID).Updates(updates)
+	if result.Error != nil {
+		c.AbortWithStatusJSON(http.StatusConflict, gin.H{"message": "Username atau email sudah digunakan"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message" : "data berhasil diubah"})
+	c.JSON(http.StatusOK, gin.H{"message": "data berhasil diubah"})
+}
+
+type UpdatePasswordInput struct {
+	CurrentPassword string `json:"current_password" binding:"required"`
+	Password        string `json:"password" binding:"required,min=8"`
+}
+
+func UpdatePassword(c *gin.Context) {
+	userID := c.GetInt64("user_id")
+	if userID == 0 {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "unauthorized"})
+		return
+	}
+
+	var input UpdatePasswordInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": err.Error()})
+		return
+	}
+
+	var user models.User
+	if err := models.DB.First(&user, userID).Error; err != nil {
+		c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"message": "user tidak ditemukan"})
+		return
+	}
+
+	// Cek password lama
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(input.CurrentPassword)); err != nil {
+		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "password saat ini salah"})
+		return
+	}
+
+	// Hash password baru
+	hashed, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal memproses password"})
+		return
+	}
+
+	if err := models.DB.Model(&user).Update("password", string(hashed)).Error; err != nil {
+    log.Println("UPDATE PASSWORD ERROR:", err) // lihat di terminal Go
+    c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal mengubah password: " + err.Error()})
+    return
+}
+
+	c.JSON(http.StatusOK, gin.H{"message": "password berhasil diubah"})
 }
 
 func Delete(c *gin.Context){

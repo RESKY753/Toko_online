@@ -35,7 +35,17 @@
     </style>
 
     {{-- Form Checkout: nanti action arahkan ke route('pesanan.store') saat backend POST pesanan sudah siap --}}
-    <form id="checkoutForm" action="" method="POST"
+    {{-- Tampilkan pesan error jika gagal membuat pesanan / menghubungi Midtrans --}}
+    @if (session('error'))
+        <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4">
+            <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                {{ session('error') }}
+            </div>
+        </div>
+    @endif
+
+    {{-- Form Checkout diarahkan ke route('pesanans.store') --}}
+    <form id="checkoutForm" action="{{ route('pesanans.store') }}" method="POST"
         class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 flex-1">
         @csrf
 
@@ -57,8 +67,7 @@
                                 </svg>
                                 Alamat Pengiriman
                             </h2>
-                            <a href="{{ route('akun.index') }}"
-                                class="text-xs font-semibold text-sky-700 hover:underline">
+                            <a href="{{ route('akun.index') }}" class="text-xs font-semibold text-sky-700 hover:underline">
                                 Ubah di Akun
                             </a>
                         </div>
@@ -69,9 +78,8 @@
                                 {{ $user['username'] ?? 'Penerima' }}
                                 <span class="font-normal text-slate-500">{{ $user['no_hp'] ?? '' }}</span>
                             </p>
-                            <textarea name="alamat_pengiriman" rows="2" required
-                                placeholder="Masukkan alamat lengkap pengiriman..."
-                                class="w-full mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 resize-none">{{ old('alamat_pengiriman', $user['alamat'] ?? '') }}</textarea>
+                            <textarea name="alamat" rows="2" required placeholder="Masukkan alamat lengkap pengiriman..."
+                                class="w-full mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 resize-none">{{ old('alamat', $user['alamat'] ?? '') }}</textarea>
                         </div>
                     </div>
                 </section>
@@ -97,19 +105,41 @@
 
                             {{-- Kirim ID keranjang yang dibeli ke backend saat klik Buat Pesanan --}}
                             <input type="hidden" name="keranjang_ids[]" value="{{ $cartId }}">
+                            @php
+                                $cartId = $item['id'] ?? ($item['ID'] ?? '');
+                                $produk = $item['produk'] ?? ($item['Produk'] ?? []);
+                                $produkId =
+                                    $produk['id'] ??
+                                    ($produk['ID'] ?? ($item['produk_id'] ?? ($item['ProdukId'] ?? ''))); // <-- Tambah ini
+                                $namaProduk = $produk['nama_produk'] ?? ($item['nama_produk'] ?? 'Produk');
+                                $harga = (int) ($produk['harga'] ?? ($item['harga'] ?? 0));
+                                $qty = max(1, (int) ($item['jumlah'] ?? ($item['Jumlah'] ?? 1)));
+                                $subtotalItem = $harga * $qty;
+                                $gambar = $urlGambar($produk['gambar'] ?? ($produk['Gambar'] ?? ''));
+                            @endphp
+
+                            {{-- Kirim ID keranjang, produk_id, dan qty ke Laravel --}}
+                            <input type="hidden" name="keranjang_ids[]" value="{{ $cartId }}">
+                            <input type="hidden" name="produk_id" value="{{ $produkId }}">
+                            <input type="hidden" name="qty" value="{{ $qty }}">
 
                             <div class="py-4 flex items-center gap-4">
-                                <div class="w-16 h-16 rounded-lg overflow-hidden bg-[#ECEFF4] shrink-0 flex items-center justify-center">
+                                <div
+                                    class="w-16 h-16 rounded-lg overflow-hidden bg-[#ECEFF4] shrink-0 flex items-center justify-center">
                                     @if ($gambar !== '')
-                                        <img src="{{ $gambar }}" alt="{{ $namaProduk }}" class="w-full h-full object-cover"
+                                        <img src="{{ $gambar }}" alt="{{ $namaProduk }}"
+                                            class="w-full h-full object-cover"
                                             onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
                                     @endif
-                                    <svg class="w-7 h-7 text-slate-400 {{ $gambar !== '' ? 'hidden' : '' }}" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+                                    <svg class="w-7 h-7 text-slate-400 {{ $gambar !== '' ? 'hidden' : '' }}" fill="none"
+                                        stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
                                     </svg>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-xs sm:text-sm font-medium text-slate-900 truncate">{{ $namaProduk }}</p>
+                                    <p class="text-xs sm:text-sm font-medium text-slate-900 truncate">{{ $namaProduk }}
+                                    </p>
                                     <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
                                         Rp {{ number_format($harga, 0, ',', '.') }} × {{ $qty }}
                                     </p>
@@ -145,26 +175,34 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                         <label class="cursor-pointer">
                             <input type="radio" name="metode" value="qris" checked class="sr-only peer">
-                            <span class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">QRIS Instan</span>
+                            <span
+                                class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">QRIS
+                                Instan</span>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="metode" value="va" class="sr-only peer">
-                            <span class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">Virtual Account</span>
+                            <span
+                                class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">Virtual
+                                Account</span>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="metode" value="ewallet" class="sr-only peer">
-                            <span class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">E-Wallet</span>
+                            <span
+                                class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">E-Wallet</span>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="metode" value="cod" class="sr-only peer">
-                            <span class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">COD (Bayar di Tempat)</span>
+                            <span
+                                class="flex items-center justify-center h-10 rounded-md border border-slate-200 peer-checked:border-shopee peer-checked:bg-shopee-soft peer-checked:text-shopee font-semibold transition">COD
+                                (Bayar di Tempat)</span>
                         </label>
                     </div>
                 </section>
             </div>
 
             {{-- Kolom Kanan: Ringkasan Pembayaran Sticky --}}
-            <aside class="reveal lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6 space-y-4">
+            <aside
+                class="reveal lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6 space-y-4">
                 <h2 class="text-base font-bold text-slate-900">Rincian Pembayaran</h2>
 
                 <div class="space-y-2.5 text-sm pb-4 border-b border-slate-100">
@@ -206,7 +244,8 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('is-visible'), i * 60));
+            document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('is-visible'),
+                i * 60));
 
             const kurirSelect = document.getElementById('kurirSelect');
             const ongkirVal = document.getElementById('ongkirVal');
