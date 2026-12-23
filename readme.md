@@ -58,7 +58,7 @@ Pastikan beberapa software berikut sudah terpasang sebelum menjalankan proyek.
 Buka terminal dan jalankan perintah berikut:
 
 ```bash
-git clone https://github.com/USERNAME/NAMA-REPO.git
+git clone https://github.com/RESKY753/Toko_online.git
 ```
 
 Masuk ke direktori proyek:
