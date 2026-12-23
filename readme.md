@@ -79,7 +79,7 @@ cd NAMA-REPO
 Jalankan SQL berikut:
 
 ```sql
-CREATE DATABASE pasarkita;
+CREATE DATABASE toko_online;
 ```
 
 ### 3. Setup Backend (Go API)
