@@ -321,8 +321,8 @@ Pastikan `.env` sudah terdaftar di `.gitignore`.
 ---
 
 ## 👨‍💻 Developer
-    Resky aditya
-**PasarKita — E-Commerce Full-Stack**
+    
+**Resky aditya PasarKita — E-Commerce Full-Stack**
 
 Dibangun menggunakan kombinasi Laravel dan Go dengan arsitektur REST API untuk memisahkan frontend dan backend.
 
