@@ -74,7 +74,7 @@ cd NAMA-REPO
 1. Jalankan Laragon.
 2. Klik **Start All** untuk mengaktifkan MySQL.
 3. Buka phpMyAdmin, HeidiSQL, atau DBeaver.
-4. Buat database baru dengan nama `pasarkita`.
+4. Buat database baru dengan nama `toko_online`.
 
 Jalankan SQL berikut:
 
@@ -106,7 +106,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
 DB_PASS=
-DB_NAME=pasarkita
+DB_NAME=toko_online
 
 # JWT Configuration
 JWT_SECRET=rahasia_jwt_super_aman
