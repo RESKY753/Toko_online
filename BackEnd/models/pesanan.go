@@ -10,7 +10,7 @@ type Pesanan struct {
 	Qty           int64     `gorm:"type:integer;not null" json:"qty"`
 	Total         int64     `gorm:"type:integer;not null" json:"total"`
 	PaymentStatus string    `gorm:"type:enum('pending','paid','expired','failed');default:'pending'" json:"payment_status"`
-	Status        string    `gorm:"type:enum('sedang dikemas','dikirim','di gudang','sedang diantar','pesanan sampai','pesanan selesai','pesanan direturn');default:'sedang dikemas'" json:"status"`
+	Status        string    `gorm:"type:enum('sedang dikemas','dikirim','di gudang','sedang diantar','pesanan sampai','pesanan selesai','pesanan direturn', 'dibatalkan');default:'sedang dikemas'" json:"status"`
 	SnapToken     string    `gorm:"type:varchar(255)" json:"snap_token"`
 	RedirectURL   string    `gorm:"type:text" json:"redirect_url"`
 	Alamat        string    `gorm:"type:text" json:"alamat"`

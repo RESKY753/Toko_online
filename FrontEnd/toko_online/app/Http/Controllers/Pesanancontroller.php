@@ -7,13 +7,14 @@ use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Http\Client\ConnectionException;
+
 class Pesanancontroller extends Controller
 {
     public function show(Request $request)
     {
         // Mengambil token JWT milik user yang tersimpan di session saat login
         $token = session('token');
-
         // Mengecek apakah token tidak ada/kosong; kalau belum login, lempar ke halaman login
         if (!$token) {
             // Redirect ke route 'login' sambil membawa pesan error sementara
@@ -144,41 +145,55 @@ class Pesanancontroller extends Controller
 
     public function store(Request $request)
     {
-        // Membuat fungsi store untuk memproses checkout, menerima data form lewat $request
-        // Kurung kurawal pembuka fungsi store
+        // Memproses form checkout dari checkout.blade.php
         $request->validate([
-            // Memulai validasi data yang dikirim dari form sebelum diproses
-            'produk_id' => 'required|integer', // produk_id wajib diisi dan harus berupa angka bulat
-            'qty' => 'required|integer|min:1', // qty wajib diisi, angka bulat, dan minimal 1
-            'alamat' => 'required|string', // alamat wajib diisi dan harus berupa teks (string)
+            // Validasi seluruh data yang dikirim form sebelum diteruskan ke API Go
+            'items' => 'required|array|min:1', // Wajib berupa array produk dan minimal ada 1 produk
+            'items.*.produk_id' => 'required|integer', // Setiap item wajib punya produk_id berupa angka bulat
+            'items.*.qty' => 'required|integer|min:1', // Setiap item wajib punya qty berupa angka bulat minimal 1
+            'alamat' => 'required|string', // Alamat pengiriman wajib diisi berupa teks
+            'ongkir' => 'nullable|integer|min:0', // Ongkir opsional, jika ada harus angka bulat >= 0
+            'biaya_layanan' => 'nullable|integer|min:0', // Biaya layanan opsional, jika ada harus angka bulat >= 0
         ]); // Penutup aturan validasi
 
-        $token = session('token'); // Mengambil token JWT yang sebelumnya disimpan di session saat user login ke API Go
+        $token = session('token'); // Mengambil token JWT milik user dari session login
 
-        $response = Http::withToken($token) // Menyiapkan HTTP client Laravel dengan header Authorization: Bearer <token>
+        // Ubah setiap produk_id & qty menjadi integer agar cocok dengan tipe data int64 di backend Go
+        $items = collect($request->items)
+            ->map(
+                fn($item) => [
+                    'produk_id' => (int) $item['produk_id'], // ID produk sebagai integer
+                    'qty' => (int) $item['qty'], // Jumlah beli sebagai integer
+                ],
+            )
+            ->values()
+            ->all(); // Rapikan indeks array (0, 1, 2, ...) lalu ubah ke array PHP biasa
+
+        // Kirim data checkout lengkap (semua produk + ongkir + biaya layanan) ke endpoint POST /api/pesanans di Go
+        $response = Http::withToken($token) // Sertakan header Authorization: Bearer <token>
             ->post('http://localhost:8080/api/pesanans', [
-                // Mengirim HTTP POST ke endpoint pembuatan pesanan di backend Go
-                'produk_id' => (int) $request->produk_id, // Mengubah produk_id jadi integer (karena dari form HTML selalu string) agar cocok dengan int64 di Go
-                'qty' => (int) $request->qty, // Mengubah qty jadi integer agar tidak ditolak oleh validasi JSON di Go
-                'alamat' => $request->alamat, // Mengirim teks alamat pengiriman ke Go
-            ]); // Penutup body JSON dan pengiriman request POST
+                // Endpoint pembuatan pesanan di server Go
+                'items' => $items, // Daftar seluruh produk yang di-checkout
+                'alamat' => $request->alamat, // Alamat pengiriman user
+                'ongkir' => (int) ($request->ongkir ?? 0), // Nominal ongkos kirim (default 0 jika gratis)
+                'biaya_layanan' => (int) ($request->biaya_layanan ?? 1000), // Biaya layanan (default Rp 1.000)
+            ]); // Penutup request POST
 
         if ($response->failed()) {
-            // Mengecek apakah response dari Go gagal (status HTTP 4xx atau 5xx)
-            $pesanError = $response->json('error') ?? 'Gagal membuat pesanan'; // Ambil pesan dari key "error" JSON Go; jika kosong pakai teks default
-            return back()->with('error', $pesanError); // Kembalikan user ke halaman sebelumnya sambil membawa pesan error di flash session
+            // Jika API Go mengembalikan status HTTP 4xx atau 5xx
+            $pesanError = $response->json('error') ?? 'Gagal membuat pesanan'; // Ambil pesan error dari JSON Go atau fallback
+            return back()->with('error', $pesanError); // Kembali ke halaman checkout sambil menampilkan pesan error
         } // Penutup blok if gagal
 
-        $redirectUrl = $response->json('redirect_url'); // Mengambil nilai redirect_url (link halaman bayar Midtrans) dari JSON balasan Go
+        $redirectUrl = $response->json('redirect_url'); // Ambil link halaman pembayaran Midtrans dari response JSON Go
 
         if ($redirectUrl) {
-            // Mengecek apakah redirect_url benar-benar ada dan tidak kosong
-            return redirect()->away($redirectUrl); // Mengarahkan browser user ke domain luar (halaman pembayaran Midtrans)
+            // Jika redirect_url tersedia
+            return redirect()->away($redirectUrl); // Arahkan browser user langsung ke halaman pembayaran Midtrans
         } // Penutup blok if redirectUrl
 
-        return back()->with('error', 'Link pembayaran Midtrans tidak ditemukan'); // Jika redirect_url ternyata kosong, balik ke halaman sebelumnya dengan pesan error
+        return back()->with('error', 'Link pembayaran Midtrans tidak ditemukan'); // Jika kosong, balik dengan pesan error
     } // Penutup fungsi store
-
     public function pesanan($encryptedOrderId)
     {
         try {
@@ -188,7 +203,6 @@ class Pesanancontroller extends Controller
                 ->route('akun.index', ['status' => 'semua'])
                 ->with('error', 'Link pesanan tidak valid.');
         }
-        
 
         $Keranjangcontroller = new KeranjangController();
         $token = session('token');
@@ -207,7 +221,48 @@ class Pesanancontroller extends Controller
 
         $pesanan = $res->json('pesanan') ?? [];
 
-
         return view('pesanan.show', compact('pesanan'));
     }
+
+    public function updateStatus(Request $request, $orderId)
+    {
+        // Membuat method updateStatus yang menerima $request (data form) dan $orderId (dari URL)
+        $Keranjangcontroller = new KeranjangController(); // Membuat instance KeranjangController untuk memakai helper apipublic, baseUrlpub, dan menujulogin
+        $token = session('token'); // Mengambil token JWT milik user yang tersimpan di session
+
+        if (!is_string($token) || $token === '') {
+            // Mengecek apakah token bukan string atau kosong (berarti belum login)
+            return $Keranjangcontroller->menujulogin('Silakan login terlebih dahulu.', true); // Arahkan user ke halaman login beserta pesan error
+        } // Penutup blok if cek token
+
+        $request->validate([
+            // Menjalankan validasi terhadap input yang dikirim dari form Blade
+            'status' => 'required|in:dibatalkan,pesanan selesai', // Field status wajib ada dan nilainya hanya boleh "dibatalkan" atau "pesanan selesai"
+        ]); // Penutup blok validasi
+
+        try {
+            // Mulai blok try-catch agar aplikasi tidak error 500 jika server Go sedang mati/timeout
+            $res = $Keranjangcontroller
+                ->apipublic($token) // Menyiapkan HTTP client dengan header Authorization: Bearer <token>
+                ->put($Keranjangcontroller->baseUrlpub() . '/pesanans/' . $orderId . '/status', [
+                    // Mengirim HTTP PUT ke endpoint Go sesuai orderId
+                    'status' => $request->input('status'), // Mengirim body JSON berisi key 'status' dari input form
+                ]); // Penutup pemanggilan PUT
+        } catch (ConnectionException $e) {
+            // Menangkap error jika koneksi ke server API Go gagal
+            return back()->with('error', 'Server API sedang tidak bisa dihubungi.'); // Kembali ke halaman sebelumnya sambil membawa pesan error
+        } // Penutup blok catch
+
+        if ($res->status() === 401) {
+            // Cek apakah API Go membalas 401 (token JWT tidak valid atau kedaluwarsa)
+            return $Keranjangcontroller->menujulogin('Sesi kamu sudah habis, silakan login ulang.', true); // Paksa user login ulang
+        } // Penutup blok if cek 401
+
+        if ($res->failed()) {
+            // Cek apakah API Go mengembalikan status error (selain 2xx, misalnya 400/404/500)
+            return back()->with('error', $res->json('message') ?? 'Gagal memperbarui status pesanan.'); // Kembali dengan pesan error dari Go (atau default jika kosong)
+        } // Penutup blok if cek failed
+
+        return redirect('/akun?status=dibatalkan')->with('success', $res->json('message') ?? 'Status pesanan berhasil diperbarui.'); // Jika berhasil (200 OK), kembali ke halaman sebelumnya dengan pesan sukses
+    } // Penutup method updateStatus
 }

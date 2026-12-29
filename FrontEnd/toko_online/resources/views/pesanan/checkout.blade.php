@@ -1,13 +1,18 @@
+{{-- Mewarisi layout utama aplikasi --}}
 @extends('layouts.app')
 
+{{-- Membuka bagian konten utama --}}
 @section('content')
+    {{-- Blok PHP awal untuk menyiapkan nilai default dan helper URL gambar --}}
     @php
-        // Pastikan variabel selalu punya nilai aman
+        // Pastikan $items selalu berupa array agar @foreach tidak error
         $items = $items ?? [];
+        // Total harga produk dari controller, dipaksa ke integer
         $totalHarga = (int) ($totalHarga ?? 0);
+        // Biaya layanan tetap Rp 1.000
         $biayaLayanan = 1000;
 
-        // Helper URL gambar sama seperti di halaman keranjang
+        // Helper untuk mengubah path gambar lokal menjadi URL penuh server Go
         $urlGambar = function ($path) {
             if (empty($path) || !is_string($path)) {
                 return '';
@@ -18,7 +23,6 @@
             }
             return str_starts_with($path, 'http') ? $path : 'http://localhost:8080/' . ltrim($path, '/');
         };
-
     @endphp
 
     <style>
@@ -34,8 +38,7 @@
         }
     </style>
 
-    {{-- Form Checkout: nanti action arahkan ke route('pesanan.store') saat backend POST pesanan sudah siap --}}
-    {{-- Tampilkan pesan error jika gagal membuat pesanan / menghubungi Midtrans --}}
+    {{-- Menampilkan pesan error dari flash session jika proses checkout / Midtrans gagal --}}
     @if (session('error'))
         <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4">
             <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
@@ -44,14 +47,18 @@
         </div>
     @endif
 
-    {{-- Form Checkout diarahkan ke route('pesanans.store') --}}
+    {{-- Form Checkout diarahkan ke route('pesanans.store') dengan method POST --}}
     <form id="checkoutForm" action="{{ route('pesanans.store') }}" method="POST"
         class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 flex-1">
+        {{-- Token CSRF wajib untuk keamanan form POST di Laravel --}}
         @csrf
+
+        {{-- Kirim nilai biaya layanan ke backend agar konsisten dengan tampilan --}}
+        <input type="hidden" name="biaya_layanan" value="{{ $biayaLayanan }}">
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-            {{-- Kolom Kiri --}}
+            {{-- Kolom Kiri (Alamat, Daftar Produk, Opsi Pengiriman, Metode Pembayaran) --}}
             <div class="lg:col-span-8 space-y-4">
 
                 {{-- 1. Alamat Pengiriman --}}
@@ -73,18 +80,19 @@
                         </div>
 
                         <div class="text-xs sm:text-sm space-y-1">
-                            {{-- Kalau nanti $user ikut dikirim dari controller, otomatis tampil --}}
+                            {{-- Menampilkan nama dan nomor HP user jika dikirim controller --}}
                             <p class="font-bold text-slate-900">
                                 {{ $user['username'] ?? 'Penerima' }}
                                 <span class="font-normal text-slate-500">{{ $user['no_hp'] ?? '' }}</span>
                             </p>
+                            {{-- Textarea alamat pengiriman yang wajib diisi --}}
                             <textarea name="alamat" rows="2" required placeholder="Masukkan alamat lengkap pengiriman..."
                                 class="w-full mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 focus:bg-white focus:outline-none focus:border-shopee focus:ring-2 focus:ring-shopee/15 resize-none">{{ old('alamat', $user['alamat'] ?? '') }}</textarea>
                         </div>
                     </div>
                 </section>
 
-                {{-- 2. Produk Dipesan (Dinamis dari $items) --}}
+                {{-- 2. Produk Dipesan (Looping dinamis dari $items menggunakan $index agar tidak saling menimpa) --}}
                 <section class="reveal bg-white rounded-xl border border-slate-200/70 shadow-xs overflow-hidden">
                     <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center gap-2">
                         <span class="text-[10px] font-bold bg-red-700 text-white px-1.5 py-0.5 rounded">Mall</span>
@@ -92,10 +100,13 @@
                     </div>
 
                     <div class="divide-y divide-slate-100 px-5">
-                        @foreach ($items as $item)
+                        {{-- Pakai $index (0, 1, 2, ...) supaya setiap produk dikirim sebagai array terpisah --}}
+                        @foreach ($items as $index => $item)
                             @php
+                                // Ambil data penting produk (dukung key huruf kecil maupun kapital dari API Go)
                                 $cartId = $item['id'] ?? ($item['ID'] ?? '');
                                 $produk = $item['produk'] ?? ($item['Produk'] ?? []);
+                                $produkId = $produk['id'] ?? ($produk['ID'] ?? ($item['produk_id'] ?? ($item['ProdukId'] ?? '')));
                                 $namaProduk = $produk['nama_produk'] ?? ($item['nama_produk'] ?? 'Produk');
                                 $harga = (int) ($produk['harga'] ?? ($item['harga'] ?? 0));
                                 $qty = max(1, (int) ($item['jumlah'] ?? ($item['Jumlah'] ?? 1)));
@@ -103,27 +114,15 @@
                                 $gambar = $urlGambar($produk['gambar'] ?? ($produk['Gambar'] ?? ''));
                             @endphp
 
-                            {{-- Kirim ID keranjang yang dibeli ke backend saat klik Buat Pesanan --}}
+                            {{-- Kirim ID keranjang dalam array agar backend bisa menghapus keranjang setelah checkout --}}
                             <input type="hidden" name="keranjang_ids[]" value="{{ $cartId }}">
-                            @php
-                                $cartId = $item['id'] ?? ($item['ID'] ?? '');
-                                $produk = $item['produk'] ?? ($item['Produk'] ?? []);
-                                $produkId =
-                                    $produk['id'] ??
-                                    ($produk['ID'] ?? ($item['produk_id'] ?? ($item['ProdukId'] ?? ''))); // <-- Tambah ini
-                                $namaProduk = $produk['nama_produk'] ?? ($item['nama_produk'] ?? 'Produk');
-                                $harga = (int) ($produk['harga'] ?? ($item['harga'] ?? 0));
-                                $qty = max(1, (int) ($item['jumlah'] ?? ($item['Jumlah'] ?? 1)));
-                                $subtotalItem = $harga * $qty;
-                                $gambar = $urlGambar($produk['gambar'] ?? ($produk['Gambar'] ?? ''));
-                            @endphp
 
-                            {{-- Kirim ID keranjang, produk_id, dan qty ke Laravel --}}
-                            <input type="hidden" name="keranjang_ids[]" value="{{ $cartId }}">
-                            <input type="hidden" name="produk_id" value="{{ $produkId }}">
-                            <input type="hidden" name="qty" value="{{ $qty }}">
+                            {{-- PERBAIKAN UTAMA: gunakan items[$index][...] agar 2+ produk TIDAK saling menimpa --}}
+                            <input type="hidden" name="items[{{ $index }}][produk_id]" value="{{ $produkId }}">
+                            <input type="hidden" name="items[{{ $index }}][qty]" value="{{ $qty }}">
 
                             <div class="py-4 flex items-center gap-4">
+                                {{-- Kotak thumbnail gambar produk --}}
                                 <div
                                     class="w-16 h-16 rounded-lg overflow-hidden bg-[#ECEFF4] shrink-0 flex items-center justify-center">
                                     @if ($gambar !== '')
@@ -137,13 +136,14 @@
                                             d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
                                     </svg>
                                 </div>
+                                {{-- Nama produk, harga satuan, dan jumlah beli --}}
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-xs sm:text-sm font-medium text-slate-900 truncate">{{ $namaProduk }}
-                                    </p>
+                                    <p class="text-xs sm:text-sm font-medium text-slate-900 truncate">{{ $namaProduk }}</p>
                                     <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
                                         Rp {{ number_format($harga, 0, ',', '.') }} × {{ $qty }}
                                     </p>
                                 </div>
+                                {{-- Subtotal untuk 1 baris produk ini --}}
                                 <span class="text-sm font-bold text-slate-900 tabular-nums shrink-0">
                                     Rp {{ number_format($subtotalItem, 0, ',', '.') }}
                                 </span>
@@ -160,6 +160,7 @@
                         </div>
                         <div>
                             <label class="block text-slate-600 font-medium mb-1.5">Opsi Pengiriman</label>
+                            {{-- Nilai ongkir (0 atau 15000) ikut terkirim saat form disubmit --}}
                             <select id="kurirSelect" name="ongkir"
                                 class="w-full h-9 px-3 rounded-md bg-white border border-slate-200 font-medium text-slate-800 focus:outline-none focus:border-shopee">
                                 <option value="0">Reguler (2–4 hari) — Gratis Ongkir</option>
@@ -224,6 +225,7 @@
                     </div>
                 </div>
 
+                {{-- Total akhir: subtotal + biaya layanan + ongkir (diperbarui live oleh JS saat ganti kurir) --}}
                 <div class="flex items-baseline justify-between">
                     <span class="text-sm font-semibold text-slate-700">Total Pembayaran</span>
                     <span id="grandTotal" class="text-xl font-extrabold tracking-tight text-shopee tabular-nums">
@@ -242,10 +244,11 @@
         </div>
     </form>
 
+    {{-- Script animasi reveal dan perhitungan live total saat opsi pengiriman berubah --}}
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('is-visible'),
-                i * 60));
+            // Munculkan elemen berkelas .reveal secara bertahap
+            document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('is-visible'), i * 60));
 
             const kurirSelect = document.getElementById('kurirSelect');
             const ongkirVal = document.getElementById('ongkirVal');
@@ -253,6 +256,7 @@
             const subtotal = {{ $totalHarga }};
             const layanan = {{ $biayaLayanan }};
 
+            // Update tampilan ongkir dan total pembayaran saat user memilih kurir
             kurirSelect?.addEventListener('change', () => {
                 const ongkir = Number(kurirSelect.value || 0);
                 ongkirVal.textContent = ongkir === 0 ? 'Gratis' : 'Rp ' + ongkir.toLocaleString('id-ID');

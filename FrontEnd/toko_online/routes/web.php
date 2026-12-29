@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ProdukController::class, 'index'])->name('home');
 // {id} adalah parameter dinamis yang otomatis dikirim ke parameter $id pada method show($id)
 Route::get('/produk/{id}', [ProdukController::class, 'show'])->name('produk.show');
+Route::get('/dashboard', [ProdukController::class, 'indexSeller'])->name('indexSeller');
+Route::get('/create', [ProdukController::class, 'create'])->name('produkCreate');
 
 // Menampilkan halaman form login & memproses submit login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -39,5 +41,6 @@ Route::middleware(CekToken::class)->group(function () {
     Route::get('/pesanan', [PesananController::class, 'show'])->name('pesanan.show');
     Route::get('/pesanan/{id}', [Pesanancontroller::class, 'pesanan'])->name('pesanan.index');
     Route::post('/pesanans', [PesananController::class, 'store'])->name('pesanans.store');
+    Route::put('/pesanans/{orderId}/status', [Pesanancontroller::class, 'updateStatus'])->name('pesanans.status');
     
 });

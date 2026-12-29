@@ -20,6 +20,19 @@ class ProdukController extends Controller
         // compact('produks') mengubah variabel menjadi array ['produks' => $produks] lalu dikirim ke home.blade.php
         return view('home', compact('produks'));
     }
+    public function indexSeller()
+    {
+        // Kirim GET request ke endpoint publik /produks di Go (tidak perlu token)
+        $res = Http::get(config('services.go_api.url') . '/produks');
+
+        // Operator ternary (kondisi ? benar : salah):
+        // Kalau request sukses, ambil isi key 'produk'; kalau tidak dibungkus 'produk', ambil JSON utuhnya; kalau gagal/kosong, pakai array kosong []
+        $produks = $res->successful() ? ($res->json('produk') ?? $res->json() ?? []) : [];
+
+
+        // compact('produks') mengubah variabel menjadi array ['produks' => $produks] lalu dikirim ke home.blade.php
+        return view('seller.dashboard', compact('produks'));
+    }
 
     // Menampilkan halaman detail 1 produk berdasarkan ID di URL (GET /produk/{id})
     public function show($id)
@@ -37,5 +50,9 @@ class ProdukController extends Controller
 
         // Kirim variabel $produk ke resources/views/produk/show.blade.php
         return view('produk.show', compact('produk'));
+    }
+
+    function create(){
+        return view('seller.produk.create');
     }
 }

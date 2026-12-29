@@ -54,4 +54,5 @@ r.POST("/payment/webhook", pesanancontroller.MidtransWebhook)
     auth.POST("/pesanans", pesanancontroller.Create)
     auth.PUT("/pesanans", pesanancontroller.Update)
     auth.GET("/pesanans/:order_id", pesanancontroller.Show)
+    auth.PUT("/pesanans/:order_id/status", pesanancontroller.UpdateStatusPesanan) // Daftarkan endpoint PUT dengan parameter :order_id di dalam grup auth (wajib JWT)
     }
