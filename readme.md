@@ -74,12 +74,12 @@ cd NAMA-REPO
 1. Jalankan Laragon.
 2. Klik **Start All** untuk mengaktifkan MySQL.
 3. Buka phpMyAdmin, HeidiSQL, atau DBeaver.
-4. Buat database baru dengan nama `pasarkita`.
+4. Buat database baru dengan nama `toko_online`.
 
 Jalankan SQL berikut:
 
 ```sql
-CREATE DATABASE pasarkita;
+CREATE DATABASE toko_online;
 ```
 
 ### 3. Setup Backend (Go API)
@@ -106,7 +106,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
 DB_PASS=
-DB_NAME=pasarkita
+DB_NAME=toko_online
 
 # JWT Configuration
 JWT_SECRET=rahasia_jwt_super_aman
@@ -321,8 +321,8 @@ Pastikan `.env` sudah terdaftar di `.gitignore`.
 ---
 
 ## 👨‍💻 Developer
-    Resky aditya
-**PasarKita — E-Commerce Full-Stack**
+    
+**Resky aditya PasarKita — E-Commerce Full-Stack**
 
 Dibangun menggunakan kombinasi Laravel dan Go dengan arsitektur REST API untuk memisahkan frontend dan backend.
 
