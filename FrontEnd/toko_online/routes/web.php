@@ -16,6 +16,8 @@ Route::get('/', [ProdukController::class, 'index'])->name('home');
 Route::get('/produk/{id}', [ProdukController::class, 'show'])->name('produk.show');
 Route::get('/dashboard', [ProdukController::class, 'indexSeller'])->name('indexSeller');
 Route::get('/create', [ProdukController::class, 'create'])->name('produkCreate');
+Route::post('/store', [ProdukController::class, 'store'])->name('produkStore');
+Route::put('/delete/{id}', [ProdukController::class, 'Delete'])->name('produkDelete');
 
 // Menampilkan halaman form login & memproses submit login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

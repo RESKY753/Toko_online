@@ -48,12 +48,18 @@ class AuthController extends Controller
         session([
             'token' => $res->json('token'), // Dipakai nanti di header Bearer saat akses keranjang/pesanan
             'user' => $res->json('user'), // Dipakai di Blade (misal menampilkan username di navbar)
+            'role' => $res->json('user.role') ?? '', // Dipakai di Blade (misal menampilkan username di navbar)
         ]);
 
+        if (session('role') === 'costumer') {
+            return redirect()->route('home');
+        } elseif (session('role') === 'admin') {
+            return redirect()->route('indexSeller');
+        } else {
+            return redirect()->back()->with('error', 'user tidak terdaftar');
+        }
         // Arahkan user ke halaman beranda/katalog setelah login sukses
-        return redirect()->route('home');
     }
-
     // Menampilkan halaman form register (GET /register)
     public function showRegister()
     {

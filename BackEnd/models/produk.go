@@ -11,6 +11,7 @@ Kategori string `gorm:"type:enum('elektronik','furnitur','makanan','aksesoris');
 Deskripsi string`gorm:"type:text(200)" json:"deskripsi"`
 Stok int`gorm:"type:integer" json:"stok"`
 Harga int`gorm:"type:integer" json:"harga"`
+Status string `gorm:"type:enum('aktif', 'nonaktif'); not null; default:'aktif'" json:"status"`
 CreatedAt time.Time `json:"created_at"`
 UpdatedAt time.Time `json:"updated_at"`
 }

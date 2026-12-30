@@ -18,7 +18,7 @@ func Index(c *gin.Context) {
 	var produk []models.Produk
 
 	// Tanda & di sini WAJIB tetap ada agar GORM bisa mengisi slice produk
-	if err := models.DB.Find(&produk).Error; err != nil {
+	if err := models.DB.Where("status = ? ", "aktif").Find(&produk).Error; err != nil {
 		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data produk"})
 		return
 	}
@@ -309,22 +309,40 @@ if kategori := strings.ToLower(strings.TrimSpace(c.PostForm("kategori"))); kateg
 	})
 }
 
-func Delete(c *gin.Context){
+func SoftDelete(c *gin.Context) {
 	var produk models.Produk
+
+	// Struct untuk menampung JSON dari Laravel (nama variabel huruf besar biar rapi, hindari nama sama dengan field)
+	var input struct {
+		Status string `json:"status" binding:"required"`
+	}
 
 	id := c.Param("id")
 
-	result := models.DB.Where("id = ?", id).Delete(&produk)
-
-	if err := result.Error; err != nil {
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message" : "gagal menghapus produk masalah server"})
+	// 1. Ambil value status dari request JSON
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "status wajib diisi"})
 		return
 	}
 
-	if result.RowsAffected == 0 {
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "produk tidak ditemukan"})
+	// 2. Cari dulu data produknya
+	if err := models.DB.First(&produk, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"message": "produk tidak ditemukan"})
+			return
+		}
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal mengambil data produk"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "produk berhasil dihapus"})
+	// 3. Update kolom status sesuai value dari input (soft delete manual)
+	if err := models.DB.Model(&produk).Update("status", input.Status).Error; err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal mengupdate status produk"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "status produk berhasil diupdate",
+		"status":  input.Status,
+	})
 }

@@ -4,8 +4,8 @@
     <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
         <!-- ================================================================
-                     1. HEADER SELAMAT DATANG SELLER
-                     ================================================================ -->
+                                     1. HEADER SELAMAT DATANG SELLER
+                                     ================================================================ -->
         <section
             class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -29,8 +29,8 @@
         </section>
 
         <!-- ================================================================
-                     2. RINGKASAN STATISTIK TOKO (4 KARTU)
-                     ================================================================ -->
+                                     2. RINGKASAN STATISTIK TOKO (4 KARTU)
+                                     ================================================================ -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {{-- Total Produk --}}
             <div
@@ -98,8 +98,8 @@
         </section>
 
         <!-- ================================================================
-                     3. SECTION KELOLA PRODUK (HEADER KIRI/KANAN + HR + KOTAK PRODUK)
-                     ================================================================ -->
+                                     3. SECTION KELOLA PRODUK (HEADER KIRI/KANAN + HR + KOTAK PRODUK)
+                                     ================================================================ -->
         <section class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6">
 
             {{-- Baris di ATAS HR: Kiri "Kelola Produk", Kanan "Tambah Produk" --}}
@@ -142,88 +142,90 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
 
                 @forelse($produks as $item)
-                    @php
-                        $gambar = $item['gambar'] ?? 'gambar tidak ada';
-                        $srcGambar =
-                            $gambar !== ''
-                                ? (str_starts_with($gambar, 'http')
-                                    ? $gambar
-                                    : 'http://localhost:8080/' . ltrim($gambar, '/'))
-                                : '';
-                    @endphp
-                    @if (!$item['stok'] <= 5)
-                        {{-- Kotak Produk 1 --}}
-                        <div
-                            class="group bg-white rounded-xl border border-slate-200/80 hover:border-shopee shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden">
-                            <div
-                                class="relative aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
-                                @if ($srcGambar !== '')
-                                    <img src="{{ $srcGambar }}" alt="{{ $produk['nama_produk'] ?? 'Produk' }}"
-                                        class="w-full h-full object-cover"
-                                        onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
-                                @endif
+                                    @php
+                    $gambar = $item['gambar'] ?? 'gambar tidak ada';
+                    $srcGambar =
+                        $gambar !== ''
+                        ? (str_starts_with($gambar, 'http')
+                            ? $gambar
+                            : 'http://localhost:8080/' . ltrim($gambar, '/'))
+                        : '';
+                                    @endphp
+                                    @if (!$item['stok'] <= 5)
+                                        {{-- Kotak Produk 1 --}}
+                                        <div
+                                            class="group bg-white rounded-xl border border-slate-200/80 hover:border-shopee shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden">
+                                            <div
+                                                class="relative aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
+                                                @if ($srcGambar !== '')
+                                                    <img src="{{ $srcGambar }}" alt="{{ $produk['nama_produk'] ?? 'Produk' }}"
+                                                        class="w-full h-full object-cover"
+                                                        onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
+                                                @endif
 
-                                <span class="text-slate-400 text-xs font-medium {{ $srcGambar !== '' ? 'hidden' : '' }}">
-                                    Foto Produk
-                                </span>
-                                <span
-                                    class="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500 text-white text-[10px] font-bold">Aktif</span>
-                            </div>
-                            <div class="p-3 flex flex-col flex-1 justify-between gap-3">
-                                <div>
-                                    <h3 class="text-[13px] font-semibold text-slate-800 line-clamp-2 leading-snug">
-                                        {{ $item['nama_produk'] }}
-                                    </h3>
-                                    <p class="text-[15px] font-extrabold text-shopee mt-1 tabular-nums">
-                                        Rp.{{ $item['harga'] }}</p>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Stok: <span
-                                            class="font-semibold text-slate-700">{{ $item['stok'] }}</span> • Terjual</p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
-                                    <a href="#"
-                                        class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
-                                        Edit
-                                    </a>
-                                    <button type="button"
-                                        class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
-                                        Hapus
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    @else
-                        {{-- Kotak Produk 3 (Contoh Stok Menipis) --}}
-                        <div
-                            class="group bg-white rounded-xl border border-slate-200/80 hover:border-shopee shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden">
-                            <div
-                                class="relative aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
-                                <span class="text-slate-400 text-xs font-medium">Foto Produk</span>
-                                <span
-                                    class="absolute top-2 left-2 px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">Menipis</span>
-                            </div>
-                            <div class="p-3 flex flex-col flex-1 justify-between gap-3">
-                                <div>
-                                    <h3 class="text-[13px] font-semibold text-slate-800 line-clamp-2 leading-snug">
-                                        {{ $item['nama_produk'] }}
-                                    </h3>
-                                    <p class="text-[15px] font-extrabold text-shopee mt-1 tabular-nums">
-                                        Rp.{{ $item['harga'] }}</p>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Stok: <span
-                                            class="font-semibold text-amber-600">{{ $item['stok'] }}</span> • Terjual </p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
-                                    <a href="#"
-                                        class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
-                                        Edit
-                                    </a>
-                                    <button type="button"
-                                        class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
-                                        Hapus
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
+                                                <span class="text-slate-400 text-xs font-medium {{ $srcGambar !== '' ? 'hidden' : '' }}">
+                                                    Foto Produk
+                                                </span>
+                                                <span
+                                                    class="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500 text-white text-[10px] font-bold">Aktif</span>
+                                            </div>
+                                            <div class="p-3 flex flex-col flex-1 justify-between gap-3">
+                                                <div>
+                                                    <h3 class="text-[13px] font-semibold text-slate-800 line-clamp-2 leading-snug">
+                                                        {{ $item['nama_produk'] }}
+                                                    </h3>
+                                                    <p class="text-[15px] font-extrabold text-shopee mt-1 tabular-nums">
+                                                        Rp.{{ $item['harga'] }}</p>
+                                                    <p class="text-[11px] text-slate-500 mt-0.5">Stok: <span
+                                                            class="font-semibold text-slate-700">{{ $item['stok'] }}</span> • Terjual</p>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                                                    <a href="#"
+                                                        class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
+                                                        Edit
+                                                    </a>
+                                                    <button type="button"
+                                                        onclick="bukaModalHapus('{{ route('produkDelete', $item['id']) }}', '{{ addslashes($item['nama_produk'] ?? 'produk ini') }}')"
+                                                        class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
+                                                        Hapus
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @else
+                                        {{-- Kotak Produk 3 (Contoh Stok Menipis) --}}
+                                        <div
+                                            class="group bg-white rounded-xl border border-slate-200/80 hover:border-shopee shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden">
+                                            <div
+                                                class="relative aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
+                                                <span class="text-slate-400 text-xs font-medium">Foto Produk</span>
+                                                <span
+                                                    class="absolute top-2 left-2 px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">Menipis</span>
+                                            </div>
+                                            <div class="p-3 flex flex-col flex-1 justify-between gap-3">
+                                                <div>
+                                                    <h3 class="text-[13px] font-semibold text-slate-800 line-clamp-2 leading-snug">
+                                                        {{ $item['nama_produk'] }}
+                                                    </h3>
+                                                    <p class="text-[15px] font-extrabold text-shopee mt-1 tabular-nums">
+                                                        Rp.{{ $item['harga'] }}</p>
+                                                    <p class="text-[11px] text-slate-500 mt-0.5">Stok: <span
+                                                            class="font-semibold text-amber-600">{{ $item['stok'] }}</span> • Terjual </p>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                                                    <a href="#"
+                                                        class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
+                                                        Edit
+                                                    </a>
+                                                    <button type="button"
+                                                        onclick="bukaModalHapus('{{ route('produkDelete', $item['id']) }}', '{{ addslashes($item['nama_produk'] ?? 'produk ini') }}')"
+                                                        class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
+                                                        Hapus
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endif
                 @empty
                     {{-- Kotak Produk 4 --}}
                     <div
@@ -247,10 +249,7 @@
                                     class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
                                     Edit
                                 </a>
-                                <button type="button"
-                                    class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
-                                    Hapus
-                                </button>
+
                             </div>
                         </div>
                     </div>
@@ -270,6 +269,73 @@
 
             </div>
         </section>
-
     </main>
+    <!-- Modal Konfirmasi Hapus Produk -->
+    <div id="modalHapus" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <!-- Backdrop Gelap -->
+        <div onclick="tutupModalHapus()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+
+        <!-- Kotak Modal -->
+        <div
+            class="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-100 text-center space-y-4">
+            <!-- Ikon Peringatan -->
+            <div class="mx-auto w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                </svg>
+            </div>
+
+            <div class="space-y-1.5">
+                <h3 class="text-base font-extrabold text-slate-900">Hapus Produk?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                    Anda yakin ingin menghapus <strong id="namaProdukHapus" class="text-slate-800">produk ini</strong>?
+                    Tindakan ini tidak bisa dibatalkan.
+                </p>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="tutupModalHapus()"
+                    class="h-10 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    Batal
+                </button>
+
+                <form id="formHapusProduk" method="post" action="">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" value="nonaktif" name="status">
+                    <button type="submit"
+                        class="w-full h-10 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-[0.98]">
+                        Ya, Hapus
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modalHapus = document.getElementById('modalHapus');
+        const formHapusProduk = document.getElementById('formHapusProduk');
+        const namaProdukHapus = document.getElementById('namaProdukHapus');
+
+        function bukaModalHapus(urlAction, namaProduk) {
+            formHapusProduk.action = urlAction;
+            namaProdukHapus.textContent = namaProduk;
+            modalHapus.classList.remove('hidden');
+            modalHapus.classList.add('flex');
+        }
+
+        function tutupModalHapus() {
+            modalHapus.classList.add('hidden');
+            modalHapus.classList.remove('flex');
+        }
+
+        // Tutup modal kalau tekan tombol Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modalHapus.classList.contains('hidden')) {
+                tutupModalHapus();
+            }
+        });
+    </script>
 @endsection

@@ -39,7 +39,7 @@ r.POST("/payment/webhook", pesanancontroller.MidtransWebhook)
     //==============================produk=============================
     auth.POST("/produks", produkcontroller.Create)
     auth.PUT("/produks/:id", produkcontroller.Update)
-    auth.DELETE("/produks/:id", produkcontroller.Delete)
+    auth.PUT("/produks/:id/status", produkcontroller.SoftDelete)
 
     //=============================keranjang===========================
     auth.GET("/keranjangs", keranjangcontroller.Index)
