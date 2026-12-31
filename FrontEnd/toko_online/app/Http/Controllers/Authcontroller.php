@@ -51,7 +51,7 @@ class AuthController extends Controller
             'role' => $res->json('user.role') ?? '', // Dipakai di Blade (misal menampilkan username di navbar)
         ]);
 
-        if (session('role') === 'costumer') {
+        if (session('role') === 'customer') {
             return redirect()->route('home');
         } elseif (session('role') === 'admin') {
             return redirect()->route('indexSeller');

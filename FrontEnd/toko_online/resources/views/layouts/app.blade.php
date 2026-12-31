@@ -125,7 +125,7 @@
     <!-- ================================================================
          HEADER UTAMA KHAS SHOPEE (Sticky)
          ================================================================ -->
-    @if (request()->routeIs('home', 'produk.*'))
+    @if (session('role') !== 'admin' && request()->routeIs('home', 'produk.show'))
         <header class="sticky top-0 z-40 shopee-header text-white shadow-md">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
@@ -224,7 +224,7 @@
                             @if (($cartCount ?? 0) > 0)
                                 {{ $cartCount }}
                             @else
-                            0
+                                0
                             @endif
                         </span>
                     </a>
@@ -235,9 +235,9 @@
 
     {{-- Modal Popup Notifikasi (mulai tersembunyi, masuk halus setelah delay 1 detik) --}}
     @php
-$flashErr = session('error');
-$isError = filled($flashErr);
-$flashMsg = $isError ? $flashErr : session('success');
+        $flashErr = session('error');
+        $isError = filled($flashErr);
+        $flashMsg = $isError ? $flashErr : session('success');
     @endphp
     @if (filled($flashMsg))
         <div id="flashModal" role="{{ $isError ? 'alertdialog' : 'dialog' }}" aria-modal="true"
@@ -282,79 +282,123 @@ $flashMsg = $isError ? $flashErr : session('success');
          BOTTOM NAVIGATION MENGAMBANG (Status aktif otomatis sesuai route/URL)
          ================================================================ -->
     @php
-$navBase =
-    'flex flex-col items-center justify-center w-[72px] sm:w-[88px] py-1.5 rounded-xl transition-all active:scale-95';
-$navAktif = 'text-shopee bg-shopee-soft font-semibold';
-$navNormal = 'text-slate-600 hover:text-shopee hover:bg-shopee-soft/60 font-medium';
+        $navBase = 'flex flex-col items-center justify-center w-[72px] sm:w-[88px] py-1.5 rounded-xl transition-all
+                active:scale-95';
+        $navAktif = 'text-shopee bg-shopee-soft font-semibold';
+        $navNormal = 'text-slate-600 hover:text-shopee hover:bg-shopee-soft/60 font-medium';
 
-// Cek route name maupun path URL agar tetap akurat walau ada route yang belum diberi ->name()
-$isHome = request()->routeIs('home', 'produk.*') || request()->is('/', 'produk', 'produk/*');
-$isKeranjang = request()->routeIs('keranjang.*') || request()->is('keranjang', 'keranjang/*');
-$isPesanan = request()->routeIs('pesanan.*') || request()->is('pesanan', 'pesanan/*');
-$isAkun =
-    request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun.*', 'profil.*') ||
-    request()->is('login', 'register', 'akun', 'akun/*', 'profil', 'profil/*');
+        $isAdmin = session('role') === 'admin';
+
+        // Cek route name maupun path URL agar tetap akurat walau ada route yang belum diberi ->name()
+        $isDashboard =
+            request()->routeIs('indexSeller', 'produkArsip', 'produkCreate', 'produk.edit') ||
+            request()->is('dashboard', 'arsip', 'create', 'produk/*/edit');
+        $isHome = request()->routeIs('home', 'produk.*') || request()->is('/', 'produk', 'produk/*');
+        $isKeranjang = request()->routeIs('keranjang.*') || request()->is('keranjang', 'keranjang/*');
+        $isPesanan = request()->routeIs('pesanan.*') || request()->is('pesanan', 'pesanan/*');
+        $isAkun =
+            request()->routeIs('login', 'login.*', 'register', 'register.*', 'akun.*', 'profil.*') ||
+            request()->is('login', 'register', 'akun', 'akun/*', 'profil', 'profil/*');
     @endphp
     <nav aria-label="Navigasi Utama"
         class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_10px_30px_rgba(15,23,42,0.12)] rounded-2xl px-2 py-1.5 flex items-center justify-center gap-1 sm:gap-2">
-        <a href="{{ url('/') }}" @if ($isHome) aria-current="page" @endif
-            class="{{ $navBase }} {{ $isHome ? $navAktif : $navNormal }}">
-            @if ($isHome)
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path
-                        d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
-                    <path
-                        d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
-                </svg>
-            @else
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+
+        @if ($isAdmin)
+            {{-- NAV KHUSUS ADMIN: Dashboard & Akun --}}
+            <a href="{{ route('indexSeller') }}" @if ($isDashboard) aria-current="page" @endif
+                class="{{ $navBase }} {{ $isDashboard ? $navAktif : $navNormal }}">
+                @if ($isDashboard)
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
+                        <path
+                            d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+                    </svg>
+                @else
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                    </svg>
+                @endif
+                <span class="text-[10px] sm:text-[11px] mt-0.5">Dashboard</span>
+            </a>
+
+            <a href="{{ route('akun.index') }}" @if ($isAkun) aria-current="page" @endif
+                class="{{ $navBase }} {{ $isAkun ? $navAktif : $navNormal }}">
+                @if ($isAkun)
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path fill-rule="evenodd"
+                            d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
+                            clip-rule="evenodd" />
+                    </svg>
+                @else
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                    </svg>
+                @endif
+                <span class="text-[10px] sm:text-[11px] mt-0.5">Akun</span>
+            </a>
+        @else
+            {{-- NAV CUSTOMER / GUEST --}}
+            <a href="{{ url('/') }}" @if ($isHome) aria-current="page" @endif
+                class="{{ $navBase }} {{ $isHome ? $navAktif : $navNormal }}">
+                @if ($isHome)
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
+                        <path
+                            d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+                    </svg>
+                @else
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                    </svg>
+                @endif
+                <span class="text-[10px] sm:text-[11px] mt-0.5">Katalog</span>
+            </a>
+
+            <a href="{{ route('keranjang.index') }}" @if ($isKeranjang) aria-current="page" @endif
+                class="relative {{ $navBase }} {{ $isKeranjang ? $navAktif : $navNormal }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                    stroke-width="{{ $isKeranjang ? '2.4' : '2' }}" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                        d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                 </svg>
-            @endif
-            <span class="text-[10px] sm:text-[11px] mt-0.5">Katalog</span>
-        </a>
+                <span
+                    class="absolute top-1 right-4 min-w-[16px] h-[16px] px-1 rounded-full bg-shopee text-white text-[9px] font-bold flex items-center justify-center tabular-nums">{{ $cartCount ?? 0 }}</span>
+                <span class="text-[10px] sm:text-[11px] mt-0.5">Keranjang</span>
+            </a>
 
-        <a href="{{ route('keranjang.index') }}" @if ($isKeranjang) aria-current="page" @endif
-            class="relative {{ $navBase }} {{ $isKeranjang ? $navAktif : $navNormal }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor"
-                stroke-width="{{ $isKeranjang ? '2.4' : '2' }}" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-            </svg>
-            <span
-                class="absolute top-1 right-4 min-w-[16px] h-[16px] px-1 rounded-full bg-shopee text-white text-[9px] font-bold flex items-center justify-center tabular-nums">{{ $cartCount }}</span>
-            <span class="text-[10px] sm:text-[11px] mt-0.5">Keranjang</span>
-        </a>
-
-        <a href="" @if ($isPesanan) aria-current="page" @endif
-            class="{{ $navBase }} {{ $isPesanan ? $navAktif : $navNormal }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="{{ $isPesanan ? '2.4' : '2' }}"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
-            </svg>
-            <span class="text-[10px] sm:text-[11px] mt-0.5">Pesanan</span>
-        </a>
-
-        <a href="{{ route('akun.index') }}" @if ($isAkun) aria-current="page" @endif
-            class="{{ $navBase }} {{ $isAkun ? $navAktif : $navNormal }}">
-            @if ($isAkun)
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path fill-rule="evenodd"
-                        d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
-                        clip-rule="evenodd" />
-                </svg>
-            @else
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <a href="" @if ($isPesanan) aria-current="page" @endif
+                class="{{ $navBase }} {{ $isPesanan ? $navAktif : $navNormal }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                    stroke-width="{{ $isPesanan ? '2.4' : '2' }}" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
                 </svg>
-            @endif
-            <span class="text-[10px] sm:text-[11px] mt-0.5">Akun</span>
-        </a>
+                <span class="text-[10px] sm:text-[11px] mt-0.5">Pesanan</span>
+            </a>
+
+            <a href="{{ route('akun.index') }}" @if ($isAkun) aria-current="page" @endif
+                class="{{ $navBase }} {{ $isAkun ? $navAktif : $navNormal }}">
+                @if ($isAkun)
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path fill-rule="evenodd"
+                            d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
+                            clip-rule="evenodd" />
+                    </svg>
+                @else
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                    </svg>
+                @endif
+                <span class="text-[10px] sm:text-[11px] mt-0.5">Akun</span>
+            </a>
+        @endif
     </nav>
-
     <!-- ================================================================
          JS RINGAN (Animasi Scroll, Carousel Banner, Countdown Flash Sale)
          ================================================================ -->

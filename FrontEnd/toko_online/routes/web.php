@@ -14,10 +14,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ProdukController::class, 'index'])->name('home');
 // {id} adalah parameter dinamis yang otomatis dikirim ke parameter $id pada method show($id)
 Route::get('/produk/{id}', [ProdukController::class, 'show'])->name('produk.show');
+Route::get('/produk/{id}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
+Route::put('/produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
 Route::get('/dashboard', [ProdukController::class, 'indexSeller'])->name('indexSeller');
+Route::get('/arsip', [ProdukController::class, 'arsipProduk'])->name('produkArsip');
 Route::get('/create', [ProdukController::class, 'create'])->name('produkCreate');
 Route::post('/store', [ProdukController::class, 'store'])->name('produkStore');
 Route::put('/delete/{id}', [ProdukController::class, 'Delete'])->name('produkDelete');
+Route::put('/pulihkan/{id}', [ProdukController::class, 'pulihkan'])->name('produkPulihkan');
 
 // Menampilkan halaman form login & memproses submit login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

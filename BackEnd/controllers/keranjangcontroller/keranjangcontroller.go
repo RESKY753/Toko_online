@@ -5,8 +5,7 @@ import (
 
 	models "github.com/RESKY753/Toko_online/models"
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
-	"errors"
+	"fmt"
 )
 func Index(c *gin.Context) {
 	var keranjang []models.Keranjang
@@ -49,90 +48,92 @@ func Count(c *gin.Context) {
 
 // Fungsi handler HTTP POST untuk menambah produk ke keranjang
 func Create(c *gin.Context) {
-	// Ambil user_id bertipe int64 dari middleware JWT (jangan dari body request agar aman)
-	UserId := c.GetInt64("user_id")
-
-	// Struct sementara untuk menampung dan memvalidasi JSON body yang dikirim Laravel
 	var input struct {
-		// ProdukId wajib ada; tag json harus sama persis dengan key yang dikirim Laravel
-		ProdukId int64 `json:"produk_id" binding:"required"`
-		// Jumlah wajib ada dan minimal 1 (mencegah angka 0 atau minus masuk ke database)
-		Jumlah int64 `json:"jumlah" binding:"required,min=1"`
+		// ID produk wajib ada (binding:"required")
+		ProdukId uint `json:"produk_id" binding:"required"`
+		// Jumlah barang wajib ada dan minimal 1 (binding:"required,min=1")
+		Jumlah   int  `json:"jumlah" binding:"required,min=1"`
 	}
 
-	// 1. Baca JSON body ke variabel input; jika gagal/tidak valid, hentikan dengan 400 Bad Request
+	// Baca JSON dari request body lalu masukkan ke variabel input; jika format salah, tolak
 	if err := c.ShouldBindJSON(&input); err != nil {
-		// Kirim pesan error yang sesuai dengan field yang divalidasi
-		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "produk_id dan jumlah (minimal 1) wajib diisi"})
-		// Wajib return supaya kode di bawah tidak tetap jalan dengan nilai 0
+		// Kirim response HTTP 400 Bad Request dengan pesan error
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Input tidak valid"})
+		// Hentikan eksekusi fungsi agar tidak lanjut ke proses database
 		return
 	}
 
-	// Siapkan variabel untuk menampung baris keranjang yang mungkin sudah ada di DB
-	var keranjang models.Keranjang
+	// Ambil ID user yang sedang login dari context middleware JWT
+		UserId := c.GetInt64("user_id")
+ // sesuaikan dengan key middleware JWT kamu
 
-	// 2. Cek apakah user ini sudah punya produk yang sama di tabel keranjangs
-	err := models.DB.Where("user_id = ? AND produk_id = ?", UserId, input.ProdukId).First(&keranjang).Error
+	// Siapkan variabel untuk menampung data produk asli dari database
+	var produk models.Produk
+	// Cari produk berdasarkan input.ProdukID; jika tidak ketemu, kirim 404
+	if err := models.DB.First(&produk, input.ProdukId).Error; err != nil {
+		// Kirim response HTTP 404 Not Found
+		c.JSON(http.StatusNotFound, gin.H{"message": "Produk tidak ditemukan"})
+		// Hentikan eksekusi fungsi
+		return
+	}
 
-	// Jika err == nil, berarti data ditemukan (produk sudah ada di keranjang user ini)
+	// Cek apakah stok produk di database kosong (0 atau kurang)
+	if produk.Stok <= 0 {
+		// Tolak penambahan ke keranjang karena barang sudah habis
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Stok produk sedang habis"})
+		// Hentikan eksekusi fungsi
+		return
+	}
+
+	// Siapkan variabel untuk mengecek apakah barang ini sudah ada di keranjang user
+	var cart models.Keranjang
+	// Cari baris di tabel keranjangs yang cocok dengan user_id DAN produk_id
+	err := models.DB.Where("user_id = ? AND produk_id = ?", UserId, input.ProdukId).First(&cart).Error
+
+	// Jika err == nil, artinya produk SUDAH ada di dalam keranjang user
 	if err == nil {
-		// Tambahkan jumlah lama dengan jumlah baru dari input (ubah ke int sesuai struct modelmu)
-		keranjang.Jumlah += int(input.Jumlah)
-
-		// Simpan perubahan jumlah ke database (UPDATE)
-		if err := models.DB.Save(&keranjang).Error; err != nil {
-			// Kirim 500 jika proses update ke DB gagal
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui jumlah keranjang"})
-			// Hentikan eksekusi
+		// Hitung total jumlah jika jumlah lama di keranjang ditambah jumlah baru yang dikirim
+		totalBaru := cart.Jumlah + input.Jumlah
+		// Cek apakah total tersebut melebihi stok asli produk di database
+		if totalBaru > produk.Stok {
+			// Tolak dengan HTTP 400 dan kirim pesan jelas agar tampil di alert frontend
+			c.JSON(http.StatusBadRequest, gin.H{
+				"message": fmt.Sprintf("Maksimal pembelian %d barang (di keranjang sudah ada %d).", produk.Stok, cart.Jumlah),
+			})
+			// Hentikan eksekusi supaya data di database tetap di jumlah sebelumnya (tidak nambah)
 			return
 		}
 
-		// Muat ulang relasi User & Produk supaya data yang dikembalikan ke JSON lengkap
-		models.DB.Preload("User").Preload("Produk").First(&keranjang, keranjang.ID)
+		// Jika masih cukup, perbarui jumlah di keranjang dengan totalBaru
+		cart.Jumlah = totalBaru
+		// Simpan perubahan ke database MySQL
+		models.DB.Save(&cart)
+	} else {
+		// Masuk ke sini jika produk BELUM ada di keranjang user
+		// Cek apakah jumlah yang diminta langsung melebihi stok yang tersedia
+		if input.Jumlah > produk.Stok {
+			// Tolak dengan HTTP 400 beserta informasi sisa stok
+			c.JSON(http.StatusBadRequest, gin.H{
+				"message": fmt.Sprintf("Stok hanya tersedia %d barang.", produk.Stok),
+			})
+			// Hentikan eksekusi fungsi
+			return
+		}
 
-		// Kirim balasan sukses 200 beserta data keranjang terbaru
-		c.JSON(http.StatusOK, gin.H{
-			"message": "Jumlah produk di keranjang berhasil ditambahkan",
-			"data":    keranjang,
-		})
-		// Hentikan fungsi agar tidak lanjut membuat baris baru di bawah
-		return
-	}
+		// Isi struct keranjang baru dengan user_id, produk_id, dan jumlah yang valid
+	cart = models.Keranjang{
+			UserId:   int64(UserId),
+			ProdukId: int64(input.ProdukId),
+			Jumlah:   input.Jumlah,
+		}
+		models.DB.Create(&cart)
 
-	// Jika error dari pengecekan bukan karena "data tidak ditemukan", berarti ada error DB sungguhan
-	if !errors.Is(err, gorm.ErrRecordNotFound) {
-		// Kirim 500 dan hentikan proses
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengecek keranjang"})
-		// Hentikan eksekusi
-		return
-	}
-
-	// 3. Kalau belum ada di keranjang, buat struct baru untuk di-INSERT (CreatedAt & UpdatedAt otomatis diisi GORM)
-	keranjang = models.Keranjang{
-		// Set UserId dari token JWT
-		UserId: UserId,
-		// Set ProdukId dari input JSON
-		ProdukId: input.ProdukId,
-		// Set Jumlah dari input JSON (cast ke int sesuai struct models.Keranjang)
-		Jumlah: int(input.Jumlah),
-	}
-
-	// Simpan baris baru ke database (INSERT)
-	if err := models.DB.Create(&keranjang).Error; err != nil {
-		// Kirim 500 jika proses insert gagal
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "Gagal menyimpan ke keranjang"})
-		// Hentikan eksekusi
-		return
-	}
-
-	// Muat relasi User & Produk setelah data berhasil dibuat agar tidak kosong di response JSON
-	models.DB.Preload("User").Preload("Produk").First(&keranjang, keranjang.ID)
-
-	// Kirim balasan sukses 200 beserta data keranjang yang baru masuk
+	// Kirim response HTTP 200 OK beserta data keranjang terbaru jika semua proses berhasil
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Berhasil masuk keranjang",
-		"data":    keranjang,
+		"message": "Berhasil ditambahkan ke keranjang",
+		"data":    cart,
 	})
+}
 }
 
 func Update(c *gin.Context) {

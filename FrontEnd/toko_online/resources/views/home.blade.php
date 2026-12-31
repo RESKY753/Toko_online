@@ -14,7 +14,8 @@
                     <div
                         class="lg:col-span-8 relative rounded-lg overflow-hidden aspect-[16/8] sm:aspect-[16/6.4] bg-gradient-to-br from-[#EE4D2D] via-[#F75934] to-[#FF8A50] text-white select-none shadow-xs">
                         {{-- Slide 1 --}}
-                        <div class="banner-slide absolute inset-0 p-6 sm:p-10 flex items-center justify-between opacity-100"
+                        <div
+                            class="banner-slide absolute inset-0 p-6 sm:p-10 flex items-center justify-between opacity-100"
                             data-slide="0">
                             <div class="max-w-md z-10">
                                 <span
@@ -54,7 +55,8 @@
                         </div>
 
                         {{-- Slide 2 --}}
-                        <div class="banner-slide absolute inset-0 p-6 sm:p-10 flex items-center justify-between opacity-0 pointer-events-none bg-gradient-to-br from-slate-900 via-slate-800 to-orange-900"
+                        <div
+                            class="banner-slide absolute inset-0 p-6 sm:p-10 flex items-center justify-between opacity-0 pointer-events-none bg-gradient-to-br from-slate-900 via-slate-800 to-orange-900"
                             data-slide="1">
                             <div class="max-w-md z-10">
                                 <span
@@ -85,13 +87,15 @@
                         {{-- Navigasi Slide --}}
                         <button type="button" id="prevSlide" aria-label="Slide sebelumnya"
                             class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/25 hover:bg-black/45 text-white flex items-center justify-center transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                             </svg>
                         </button>
                         <button type="button" id="nextSlide" aria-label="Slide berikutnya"
                             class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/25 hover:bg-black/45 text-white flex items-center justify-center transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
                         </button>
@@ -110,12 +114,18 @@
                         <a href="#rekomendasi"
                             class="group rounded-lg bg-gradient-to-r from-amber-50 to-orange-100 border border-orange-200/70 p-4 sm:p-5 flex items-center justify-between overflow-hidden hover:border-orange-300 transition">
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-shopee">Gratis Ongkir</span>
-                                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">Tanpa Min.<br>Belanja Rp 0</h3>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-shopee mt-2 group-hover:translate-x-0.5 transition-transform">Klaim Voucher →</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-shopee">Gratis
+                                    Ongkir</span>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">Tanpa
+                                    Min.<br>Belanja Rp 0</h3>
+                                <span
+                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-shopee mt-2 group-hover:translate-x-0.5 transition-transform">Klaim
+                                    Voucher →</span>
                             </div>
-                            <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white text-shopee flex items-center justify-center shadow-sm shrink-0">
-                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <span
+                                class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white text-shopee flex items-center justify-center shadow-sm shrink-0">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9"
+                                    viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
                                 </svg>
@@ -125,12 +135,18 @@
                         <a href="#rekomendasi"
                             class="group rounded-lg bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200/70 p-4 sm:p-5 flex items-center justify-between overflow-hidden hover:border-sky-300 transition">
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">PasarKita Mall</span>
-                                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">Garansi 100%<br>Produk Original</h3>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 mt-2 group-hover:translate-x-0.5 transition-transform">Cek Produk →</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">PasarKita
+                                    Mall</span>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">Garansi
+                                    100%<br>Produk Original</h3>
+                                <span
+                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 mt-2 group-hover:translate-x-0.5 transition-transform">Cek
+                                    Produk →</span>
                             </div>
-                            <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white text-sky-600 flex items-center justify-center shadow-sm shrink-0">
-                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <span
+                                class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white text-sky-600 flex items-center justify-center shadow-sm shrink-0">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9"
+                                    viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
                                 </svg>
@@ -142,81 +158,102 @@
                 {{-- Grid 10 Menu Ikon Cepat --}}
                 <div id="kategori" class="reveal grid grid-cols-5 lg:grid-cols-10 gap-y-4 gap-x-2 mt-6 pt-2">
                     <a href="#flash-sale" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-shopee flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-shopee flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Flash Sale</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125" />
                             </svg>
                         </span>
-                        <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Gratis Ongkir</span>
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Gratis
+                            Ongkir</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Elektronik</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Jam Tangan</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Tas & Kulit</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.66A2.25 2.25 0 0 0 9 15.553Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.66A2.25 2.25 0 0 0 9 15.553Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Audio</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-100 text-teal-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-100 text-teal-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Rumah</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">COD Cek</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-pink-50 border border-pink-100 text-pink-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-pink-50 border border-pink-100 text-pink-600 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Voucher</span>
                     </a>
                     <a href="#rekomendasi" class="group flex flex-col items-center text-center gap-1.5">
-                        <span class="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
+                        <span
+                            class="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center group-hover:-translate-y-0.5 group-hover:shadow-sm transition-all">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
                             </svg>
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-slate-700 leading-tight">Semua</span>
@@ -235,60 +272,87 @@
                     class="reveal bg-white rounded-lg border border-slate-200/70 overflow-hidden shadow-xs">
                     <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between border-b border-slate-100">
                         <div class="flex items-center gap-3">
-                            <span class="text-base sm:text-lg font-extrabold tracking-tight text-shopee flex items-center gap-1">
+                            <span
+                                class="text-base sm:text-lg font-extrabold tracking-tight text-shopee flex items-center gap-1">
                                 F<svg class="w-4 h-4 -mx-0.5 fill-shopee" viewBox="0 0 24 24">
                                     <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" />
                                 </svg>ASH SALE
                             </span>
-                            <div class="flex items-center gap-1 text-xs font-bold tabular-nums" aria-label="Hitung mundur Flash Sale">
-                                <span id="fs-jam" class="bg-slate-900 text-white px-1.5 py-0.5 rounded min-w-[26px] text-center">02</span>
+                            <div class="flex items-center gap-1 text-xs font-bold tabular-nums"
+                                aria-label="Hitung mundur Flash Sale">
+                                <span id="fs-jam"
+                                    class="bg-slate-900 text-white px-1.5 py-0.5 rounded min-w-[26px] text-center">02</span>
                                 <span class="text-slate-900">:</span>
-                                <span id="fs-menit" class="bg-slate-900 text-white px-1.5 py-0.5 rounded min-w-[26px] text-center">14</span>
+                                <span id="fs-menit"
+                                    class="bg-slate-900 text-white px-1.5 py-0.5 rounded min-w-[26px] text-center">14</span>
                                 <span class="text-slate-900">:</span>
-                                <span id="fs-detik" class="bg-slate-900 text-white px-1.5 py-0.5 rounded min-w-[26px] text-center">38</span>
+                                <span id="fs-detik"
+                                    class="bg-slate-900 text-white px-1.5 py-0.5 rounded min-w-[26px] text-center">38</span>
                             </div>
                         </div>
                         <a href="#rekomendasi"
                             class="text-xs sm:text-sm font-medium text-shopee hover:underline flex items-center gap-0.5">
                             Lihat Semua
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
+                                viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
                         </a>
                     </div>
 
-                    <div class="grid grid-flow-col auto-cols-[150px] sm:auto-cols-[175px] lg:grid-flow-row lg:grid-cols-6 gap-2.5 sm:gap-3 p-3.5 sm:p-4 overflow-x-auto no-scrollbar">
+                    <div
+                        class="grid grid-flow-col auto-cols-[150px] sm:auto-cols-[175px] lg:grid-flow-row lg:grid-cols-6 gap-2.5 sm:gap-3 p-3.5 sm:p-4 overflow-x-auto no-scrollbar">
                         @foreach (array_slice($produks, 0, 6) as $produk)
+                            @php
+                                                        $stok = (int) ($produk['stok'] ?? 0);
+                                $habis = $stok <= 0;
+                            @endphp
                             <a href="{{ route('produk.show', $produk['id']) }}"
-                                class="group flex flex-col items-center p-2 rounded-lg hover:bg-slate-50 transition">
-                                <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                                class="group flex flex-col items-center p-2 rounded-lg hover:bg-slate-50 transition {{ $habis ? 'opacity-85' : '' }}">
+                                <div class="relative w-full aspect-square bg-slate-100 rounded-md overflow-hidden">
                                     @if (!empty($produk['gambar']))
                                         @php
-                                            $srcGambar = str_starts_with($produk['gambar'], 'http')
-                                                ? $produk['gambar']
-                                                : 'http://localhost:8080/' . ltrim($produk['gambar'], '/');
+                                                                        $srcGambar = str_starts_with($produk['gambar'], 'http')
+                                            ? $produk['gambar']
+                                            : 'http://127.0.0.1:8080/' . ltrim($produk['gambar'], '/');
                                         @endphp
                                         <img src="{{ $srcGambar }}" alt="{{ $produk['nama_produk'] ?? 'Produk' }}"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                            class="w-full h-full object-cover {{ $habis ? 'grayscale opacity-75' : 'group-hover:scale-105' }} transition-transform duration-300">
                                     @else
-                                        <div class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 text-xs font-medium">
+                                        <div
+                                            class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 text-xs font-medium">
                                             Tidak ada foto
                                         </div>
                                     @endif
 
-                                    <span class="absolute top-2 left-0 bg-shopee text-white text-[10px] font-bold px-2 py-0.5 rounded-r">Star+</span>
+                                    @if ($habis)
+                                        <div class="absolute inset-0 bg-black/45 flex items-center justify-center">
+                                            <span
+                                                class="w-14 h-14 rounded-full bg-black/75 text-white text-[11px] font-bold uppercase tracking-wider flex items-center justify-center border border-white/25">
+                                                Habis
+                                            </span>
+                                        </div>
+                                    @endif
+
+                                    <span
+                                        class="absolute top-2 left-0 bg-shopee text-white text-[10px] font-bold px-2 py-0.5 rounded-r">Star+</span>
                                 </div>
                                 <p class="text-[12px] text-slate-700 line-clamp-1 w-full text-center mt-2">
                                     {{ $produk['nama_produk'] ?? 'Tanpa Nama' }}
                                 </p>
-                                <p class="text-[15px] font-bold text-shopee mt-0.5 tabular-nums">
+                                <p
+                                    class="text-[15px] font-bold {{ $habis ? 'text-slate-400' : 'text-shopee' }} mt-0.5 tabular-nums">
                                     Rp {{ number_format($produk['harga'] ?? 0, 0, ',', '.') }}
                                 </p>
-                                <div class="w-full h-4 rounded-full bg-orange-100 relative overflow-hidden mt-1.5">
-                                    <div class="h-full bg-gradient-to-r from-[#EE4D2D] to-[#FF8042] rounded-full"
-                                        style="width: {{ ($produk['stok'] ?? 0) > 0 ? '70%' : '100%' }}"></div>
-                                    <span class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white uppercase tracking-wider drop-shadow-xs">
-                                        Stok {{ $produk['stok'] ?? 0 }}
+                                <div
+                                    class="w-full h-4 rounded-full {{ $habis ? 'bg-slate-200' : 'bg-orange-100' }} relative overflow-hidden mt-1.5">
+                                    @if (!$habis)
+                                        <div class="h-full bg-gradient-to-r from-[#EE4D2D] to-[#FF8042] rounded-full"
+                                            style="width: 70%"></div>
+                                    @endif
+                                    <span
+                                        class="absolute inset-0 flex items-center justify-center text-[9px] font-bold {{ $habis ? 'text-slate-500' : 'text-white drop-shadow-xs' }} uppercase tracking-wider">
+                                        {{ $habis ? 'Habis' : 'Stok ' . $stok }}
                                     </span>
                                 </div>
                             </a>
@@ -308,16 +372,20 @@
                         <button type="button" data-filter="audio"
                             class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Audio</button>
                         <button type="button" data-filter="aksesoris"
-                            class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Jam & Aksesoris</button>
+                            class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Jam
+                            & Aksesoris</button>
                         <button type="button" data-filter="tas"
-                            class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Tas & Dompet</button>
+                            class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Tas
+                            & Dompet</button>
                         <button type="button" data-filter="rumah"
-                            class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Rumah Tangga</button>
+                            class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Rumah
+                            Tangga</button>
                         <button type="button" data-filter="footwear"
                             class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-shopee-soft hover:text-shopee transition">Sepatu</button>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 hidden sm:inline">Urutkan</span>
                             <button type="button" data-sort="terkait"
@@ -325,59 +393,83 @@
                             <button type="button" data-sort="terlaris"
                                 class="sort-btn px-3 py-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Terlaris</button>
                             <button type="button" data-sort="termurah"
-                                class="sort-btn px-3 py-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Harga Termurah</button>
+                                class="sort-btn px-3 py-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Harga
+                                Termurah</button>
                         </div>
-                        <span id="produkCount" class="text-slate-500 font-medium">Menampilkan {{ count($produks) }} produk</span>
+                        <span id="produkCount" class="text-slate-500 font-medium">Menampilkan {{ count($produks) }}
+                            produk</span>
                     </div>
                 </div>
 
                 @if (count($produks) > 0)
-                    <div id="gridProduk" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                    <div id="gridProduk"
+                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
                         @foreach ($produks as $produk)
+                            @php
+                                                        $stok = (int) ($produk['stok'] ?? 0);
+                                $habis = $stok <= 0;
+                            @endphp
                             <a href="{{ route('produk.show', $produk['id']) }}"
-                                data-cat="{{ $produk['kategori'] ?? 'semua' }}"
-                                data-price="{{ $produk['harga'] ?? 0 }}"
+                                data-cat="{{ $produk['kategori'] ?? 'semua' }}" data-price="{{ $produk['harga'] ?? 0 }}"
                                 data-sold="{{ $produk['terjual'] ?? 0 }}"
-                                class="produk-card reveal group bg-white rounded-lg border border-transparent hover:border-shopee shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden">
+                                class="produk-card reveal group bg-white rounded-lg border border-transparent hover:border-shopee shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden {{ $habis ? 'opacity-90' : '' }}">
 
                                 <div class="relative aspect-square bg-slate-100 overflow-hidden">
-                                   @if (!empty($produk['gambar']))
+                                    @if (!empty($produk['gambar']))
                                         @php
-                                            $srcGambar = str_starts_with($produk['gambar'], 'http')
-                                                ? $produk['gambar']
-                                                : 'http://localhost:8080/' . ltrim($produk['gambar'], '/');
+                                                                        $srcGambar = str_starts_with($produk['gambar'], 'http')
+                                            ? $produk['gambar']
+                                            : 'http://127.0.0.1:8080/' . ltrim($produk['gambar'], '/');
                                         @endphp
                                         <img src="{{ $srcGambar }}" alt="{{ $produk['nama_produk'] ?? 'Produk' }}"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                            class="w-full h-full object-cover {{ $habis ? 'grayscale opacity-75' : 'group-hover:scale-105' }} transition-transform duration-300">
                                     @else
-                                        <div class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 text-xs font-medium">
+                                        <div
+                                            class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 text-xs font-medium">
                                             Tidak ada foto
                                         </div>
                                     @endif
 
+                                    @if ($habis)
+                                        <div class="absolute inset-0 bg-black/45 flex items-center justify-center">
+                                            <span
+                                                class="w-16 h-16 rounded-full bg-black/75 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center border border-white/25">
+                                                Habis
+                                            </span>
+                                        </div>
+                                    @endif
 
-                                    <span class="absolute top-2 left-0 bg-shopee text-white text-[10px] font-bold px-2 py-0.5 rounded-r">Star+</span>
+                                    <span
+                                        class="absolute top-2 left-0 bg-shopee text-white text-[10px] font-bold px-2 py-0.5 rounded-r">Star+</span>
                                 </div>
 
                                 <div class="p-3 flex flex-col flex-1 justify-between gap-2">
                                     <div>
-                                        <h2 class="text-[13px] text-slate-800 leading-snug line-clamp-2 group-hover:text-shopee transition-colors">
+                                        <h2
+                                            class="text-[13px] text-slate-800 leading-snug line-clamp-2 group-hover:text-shopee transition-colors">
                                             {{ $produk['nama_produk'] ?? 'Tanpa Nama' }}
                                         </h2>
                                         <div class="flex items-center gap-1 mt-1.5">
-                                            <span class="text-[9px] font-semibold px-1 py-0.5 border border-emerald-500 text-emerald-600 rounded-[2px]">Gratis Ongkir</span>
-                                            <span class="text-[9px] font-semibold px-1 py-0.5 border border-shopee text-shopee rounded-[2px]">COD</span>
+                                            <span
+                                                class="text-[9px] font-semibold px-1 py-0.5 border border-emerald-500 text-emerald-600 rounded-[2px]">Gratis
+                                                Ongkir</span>
+                                            <span
+                                                class="text-[9px] font-semibold px-1 py-0.5 border border-shopee text-shopee rounded-[2px]">COD</span>
                                         </div>
                                     </div>
                                     <div class="pt-1 space-y-1">
-                                        <p class="text-[15px] font-bold text-shopee tracking-tight tabular-nums">
+                                        <p
+                                            class="text-[15px] font-bold {{ $habis ? 'text-slate-400' : 'text-shopee' }} tracking-tight tabular-nums">
                                             Rp {{ number_format($produk['harga'] ?? 0, 0, ',', '.') }}
                                         </p>
                                         <div class="flex items-center justify-between text-[10px] text-slate-500">
                                             <span class="inline-flex items-center gap-0.5">
-                                                <span class="text-amber-400">★</span> 4.9 • {{ $produk['terjual'] ?? 0 }} terjual
+                                                <span class="text-amber-400">★</span> 4.9 • {{ $produk['terjual'] ?? 0
+                                                }} terjual
                                             </span>
-                                            <span>Stok {{ $produk['stok'] ?? 0 }}</span>
+                                            <span class="{{ $habis ? 'font-bold text-red-600' : '' }}">
+                                                {{ $habis ? 'Habis' : 'Stok ' . $stok }}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -385,9 +477,11 @@
                         @endforeach
                     </div>
 
-                    <div id="emptySearch" class="hidden bg-white rounded-lg border border-slate-200/70 p-12 text-center">
+                    <div id="emptySearch"
+                        class="hidden bg-white rounded-lg border border-slate-200/70 p-12 text-center">
                         <p class="text-sm font-semibold text-slate-800">Produk tidak ditemukan</p>
-                        <p class="text-xs text-slate-500 mt-1">Coba pilih kategori lain atau gunakan kata kunci yang lebih umum.</p>
+                        <p class="text-xs text-slate-500 mt-1">Coba pilih kategori lain atau gunakan kata kunci yang
+                            lebih umum.</p>
                     </div>
                 @else
                     <div id="emptySearch" class="bg-white rounded-lg border border-slate-200/70 p-12 text-center">
@@ -402,9 +496,11 @@
                  ================================================================ -->
             <section id="keunggulan" class="reveal grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div class="bg-white rounded-lg border border-slate-200/70 p-4 flex items-center gap-3.5">
-                    <span class="w-10 h-10 rounded-full bg-shopee-soft text-shopee flex items-center justify-center shrink-0">
+                    <span
+                        class="w-10 h-10 rounded-full bg-shopee-soft text-shopee flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
                         </svg>
                     </span>
                     <div>
@@ -413,9 +509,11 @@
                     </div>
                 </div>
                 <div class="bg-white rounded-lg border border-slate-200/70 p-4 flex items-center gap-3.5">
-                    <span class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <span
+                        class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125" />
                         </svg>
                     </span>
                     <div>
@@ -424,9 +522,11 @@
                     </div>
                 </div>
                 <div class="bg-white rounded-lg border border-slate-200/70 p-4 flex items-center gap-3.5">
-                    <span class="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <span
+                        class="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
                         </svg>
                     </span>
                     <div>

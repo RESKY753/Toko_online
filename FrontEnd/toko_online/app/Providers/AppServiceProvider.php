@@ -21,21 +21,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Setiap kali layouts.app dirender, otomatis isi variabel $cartCount
         View::composer('layouts.app', function ($view) {
             $cartCount = 0;
-
-            // Sesuaikan nama key session token JWT milikmu (mis. 'token' atau 'jwt_token')
             $token = session('token');
 
-            if ($token) {
+            // Jangan tembak /api/count jika belum login atau yang login adalah admin/seller
+            if ($token && session('role') !== 'admin') {
                 try {
                     $response = Http::withToken($token)
                         ->timeout(3)
-                        ->get('http://localhost:8080/api/count'); // sesuaikan URL endpoint Go
+                        ->get('http://localhost:8080/api/count');
 
                     if ($response->successful()) {
-                        // Ambil angka 'total' saja (bukan seluruh array JSON) biar tidak kena error htmlspecialchars()
                         $cartCount = (int) $response->json('total', 0);
                     }
                 } catch (\Throwable $e) {
@@ -46,4 +43,4 @@ class AppServiceProvider extends ServiceProvider
             $view->with('cartCount', $cartCount);
         });
     }
-}
+    }

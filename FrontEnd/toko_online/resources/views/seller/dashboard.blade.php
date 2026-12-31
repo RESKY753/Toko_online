@@ -4,8 +4,8 @@
     <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
         <!-- ================================================================
-                                     1. HEADER SELAMAT DATANG SELLER
-                                     ================================================================ -->
+                                                         1. HEADER SELAMAT DATANG SELLER
+                                                         ================================================================ -->
         <section
             class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -29,15 +29,15 @@
         </section>
 
         <!-- ================================================================
-                                     2. RINGKASAN STATISTIK TOKO (4 KARTU)
-                                     ================================================================ -->
+                                                         2. RINGKASAN STATISTIK TOKO (4 KARTU)
+                                                         ================================================================ -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {{-- Total Produk --}}
             <div
                 class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-4 sm:p-5 flex items-start justify-between gap-3">
                 <div>
                     <p class="text-xs font-medium text-slate-500">Total Produk</p>
-                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">12</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ count($produks) }}</p>
                     <p class="text-[11px] text-emerald-600 font-medium mt-1">10 Aktif • 2 Stok Menipis</p>
                 </div>
                 <span class="w-10 h-10 rounded-lg bg-orange-50 text-shopee flex items-center justify-center shrink-0">
@@ -53,7 +53,7 @@
                 class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-4 sm:p-5 flex items-start justify-between gap-3">
                 <div>
                     <p class="text-xs font-medium text-slate-500">Perlu Dikirim</p>
-                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">5</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ $perlu_dikirim }}</p>
                     <p class="text-[11px] text-amber-600 font-medium mt-1">Segera proses hari ini</p>
                 </div>
                 <span class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -69,7 +69,7 @@
                 class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-4 sm:p-5 flex items-start justify-between gap-3">
                 <div>
                     <p class="text-xs font-medium text-slate-500">Pesanan Selesai</p>
-                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">48</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ $selesai }}</p>
                     <p class="text-[11px] text-emerald-600 font-medium mt-1">+12% bulan ini</p>
                 </div>
                 <span class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -98,8 +98,8 @@
         </section>
 
         <!-- ================================================================
-                                     3. SECTION KELOLA PRODUK (HEADER KIRI/KANAN + HR + KOTAK PRODUK)
-                                     ================================================================ -->
+                                                         3. SECTION KELOLA PRODUK (HEADER KIRI/KANAN + HR + KOTAK PRODUK)
+                                                         ================================================================ -->
         <section class="bg-white rounded-xl border border-slate-200/70 shadow-xs p-5 sm:p-6">
 
             {{-- Baris di ATAS HR: Kiri "Kelola Produk", Kanan "Tambah Produk" --}}
@@ -108,13 +108,24 @@
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Kelola Produk</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Daftar produk yang tampil di toko PasarKita kamu</p>
                 </div>
-                <a href="{{ route('produkCreate') }}"
-                    class="inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 rounded-lg bg-shopee hover:bg-shopee-dark text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    Tambah Produk
-                </a>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="{{ route('produkArsip') }}"
+                        class="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0-3-3m3 3 3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+                        </svg>
+                        Arsip Produk
+                    </a>
+                    <a href="{{ route('produkCreate') }}"
+                        class="inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 rounded-lg bg-shopee hover:bg-shopee-dark text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Tambah Produk
+                    </a>
+                </div>
             </div>
 
             {{-- Garis HR Pemisah --}}
@@ -150,6 +161,7 @@
                             ? $gambar
                             : 'http://localhost:8080/' . ltrim($gambar, '/'))
                         : '';
+                    $idEnkripsi = \Illuminate\Support\Facades\Crypt::encryptString($item['id']);
                                     @endphp
                                     @if (!$item['stok'] <= 5)
                                         {{-- Kotak Produk 1 --}}
@@ -175,19 +187,19 @@
                                                         {{ $item['nama_produk'] }}
                                                     </h3>
                                                     <p class="text-[15px] font-extrabold text-shopee mt-1 tabular-nums">
-                                                        Rp.{{ $item['harga'] }}</p>
+                                        Rp{{ number_format($item['harga'] ?? 0, 0, ',', '.') }}</p>
                                                     <p class="text-[11px] text-slate-500 mt-0.5">Stok: <span
                                                             class="font-semibold text-slate-700">{{ $item['stok'] }}</span> • Terjual</p>
                                                 </div>
                                                 <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
-                                                    <a href="#"
+                                                    <a href="{{ route('produk.edit', $idEnkripsi) }}"
                                                         class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
                                                         Edit
                                                     </a>
                                                     <button type="button"
                                                         onclick="bukaModalHapus('{{ route('produkDelete', $item['id']) }}', '{{ addslashes($item['nama_produk'] ?? 'produk ini') }}')"
                                                         class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
-                                                        Hapus
+                                                        Arsipkan
                                                     </button>
                                                 </div>
                                             </div>
@@ -213,14 +225,14 @@
                                                             class="font-semibold text-amber-600">{{ $item['stok'] }}</span> • Terjual </p>
                                                 </div>
                                                 <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
-                                                    <a href="#"
+                                                    <a href="{{ route('produk.edit', $idEnkripsi) }}"
                                                         class="h-8 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center transition">
                                                         Edit
                                                     </a>
                                                     <button type="button"
                                                         onclick="bukaModalHapus('{{ route('produkDelete', $item['id']) }}', '{{ addslashes($item['nama_produk'] ?? 'produk ini') }}')"
                                                         class="h-8 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center justify-center transition">
-                                                        Hapus
+                                                        Arsipkan
                                                     </button>
                                                 </div>
                                             </div>
@@ -270,34 +282,35 @@
             </div>
         </section>
     </main>
-    <!-- Modal Konfirmasi Hapus Produk -->
-    <div id="modalHapus" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-        <!-- Backdrop Gelap -->
-        <div onclick="tutupModalHapus()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+    <!-- Modal Konfirmasi Arsipkan Produk -->
+    <div id="modalHapus" role="dialog" aria-modal="true"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300 ease-out">
 
         <!-- Kotak Modal -->
-        <div
-            class="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-100 text-center space-y-4">
+        <div id="modalHapusCard"
+            class="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 text-center space-y-4 opacity-0 scale-90 translate-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
             <!-- Ikon Peringatan -->
-            <div class="mx-auto w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div
+                class="mx-auto w-14 h-14 rounded-full bg-red-50 text-red-600 ring-8 ring-red-50/70 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                        d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0-3-3m3 3 3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>
             </div>
 
             <div class="space-y-1.5">
-                <h3 class="text-base font-extrabold text-slate-900">Hapus Produk?</h3>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Arsipkan Produk?</h3>
                 <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                    Anda yakin ingin menghapus <strong id="namaProdukHapus" class="text-slate-800">produk ini</strong>?
-                    Tindakan ini tidak bisa dibatalkan.
+                    Produk <strong id="namaProdukHapus" class="text-slate-800">produk ini</strong> akan dipindahkan ke
+                    arsip
+                    dan tidak tampil di halaman belanja.
                 </p>
             </div>
 
             <!-- Tombol Aksi -->
             <div class="grid grid-cols-2 gap-2.5 pt-2">
                 <button type="button" onclick="tutupModalHapus()"
-                    class="h-10 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    class="h-10 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition active:scale-[0.98]">
                     Batal
                 </button>
 
@@ -305,9 +318,9 @@
                     @csrf
                     @method('PUT')
                     <input type="hidden" value="nonaktif" name="status">
-                    <button type="submit"
-                        class="w-full h-10 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-[0.98]">
-                        Ya, Hapus
+                    <button id="btnSubmitHapus" type="submit"
+                        class="w-full h-10 rounded-lg bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowedp text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-[0.98] flex items-center justify-center gap-2">
+                        Ya, Arsipkan
                     </button>
                 </form>
             </div>
@@ -316,24 +329,46 @@
 
     <script>
         const modalHapus = document.getElementById('modalHapus');
+        const modalHapusCard = document.getElementById('modalHapusCard');
         const formHapusProduk = document.getElementById('formHapusProduk');
         const namaProdukHapus = document.getElementById('namaProdukHapus');
 
         function bukaModalHapus(urlAction, namaProduk) {
             formHapusProduk.action = urlAction;
             namaProdukHapus.textContent = namaProduk;
-            modalHapus.classList.remove('hidden');
-            modalHapus.classList.add('flex');
+
+            // Jalankan animasi masuk (fade + scale + slide up)
+            modalHapus.classList.remove('opacity-0', 'pointer-events-none');
+            modalHapusCard.classList.remove('opacity-0', 'scale-90', 'translate-y-4');
         }
 
         function tutupModalHapus() {
-            modalHapus.classList.add('hidden');
-            modalHapus.classList.remove('flex');
+            // Jalankan animasi keluar
+            modalHapus.classList.add('opacity-0', 'pointer-events-none');
+            modalHapusCard.classList.add('opacity-0', 'scale-90', 'translate-y-4');
         }
+
+        const btnSubmitHapus = document.getElementById('btnSubmitHapus');
+
+        formHapusProduk.addEventListener('submit', () => {
+            btnSubmitHapus.disabled = true;
+            btnSubmitHapus.innerHTML = `
+        <svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        Memproses...
+    `;
+        });
+
+        // Tutup modal saat klik area gelap di luar kotak
+        modalHapus.addEventListener('click', (e) => {
+            if (e.target === modalHapus) tutupModalHapus();
+        });
 
         // Tutup modal kalau tekan tombol Esc
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modalHapus.classList.contains('hidden')) {
+            if (e.key === 'Escape' && !modalHapus.classList.contains('pointer-events-none')) {
                 tutupModalHapus();
             }
         });

@@ -108,7 +108,7 @@
                                 $subtotal = $harga * $qty;
                                 // Ambil nama produk
                                 $namaProduk = $produk['nama_produk'] ?? ($item['nama_produk'] ?? 'Produk');
-
+                                $stok = (int) ($produk['stok'] ?? 0);
                                 // Bentuk URL gambar utama produk
                                 $gambar = $urlGambar($produk['gambar'] ?? ($produk['Gambar'] ?? ''));
 
@@ -124,10 +124,8 @@
 
                             {{-- Baris 1 item keranjang: simpan data-id, data-produk-id, data-price, dan data-qty untuk dibaca JS --}}
                             <div class="cart-item p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center"
-                                data-id="{{ $cartId }}"
-                                data-produk-id="{{ $produkId }}"
-                                data-price="{{ $harga }}"
-                                data-qty="{{ $qty }}">
+                                data-id="{{ $cartId }}" data-produk-id="{{ $produkId }}"
+                                data-price="{{ $harga }}" data-qty="{{ $qty }}">
 
                                 {{-- Kolom 1: checkbox + thumbnail + nama produk + tombol hapus --}}
                                 <div class="sm:col-span-6 flex items-center gap-3">
@@ -197,8 +195,9 @@
                                 </div>
 
                                 {{-- Kolom 3: kontrol kuantitas (- / angka / +) --}}
-                                <div class="inline-flex items-center border border-slate-300 rounded overflow-hidden">
-                                    {{-- Tombol kurangi qty; jika qty jadi 0 akan menghapus item dari tampilan dan DB --}}
+                                <div class="inline-flex items-center border border-slate-300 rounded overflow-hidden"
+                                    data-stok="{{ $stok }}">
+                                    {{-- Tombol kurangi qty --}}
                                     <button type="button"
                                         class="btn-minus w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-medium">−</button>
 
@@ -206,13 +205,13 @@
                                     <span
                                         class="item-qty w-10 text-center text-sm font-semibold text-slate-900 tabular-nums">{{ $qty }}</span>
 
-                                    {{-- Input hidden qty yang ikut terkirim saat tombol Checkout diklik --}}
+                                    {{-- Input hidden qty yang ikut terkirim saat Checkout --}}
                                     <input type="hidden" name="qty[{{ $cartId }}]" value="{{ $qty }}"
                                         form="checkoutForm" class="item-qty-input">
 
-                                    {{-- Tombol tambah qty; otomatis update qty ke tampilan dan DB --}}
-                                    <button type="button"
-                                        class="btn-plus w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-medium">+</button>
+                                    {{-- Tombol tambah qty --}}
+                                    <button type="button" @disabled($qty >= $stok)
+                                        class="btn-plus w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium">+</button>
                                 </div>
 
                                 {{-- Kolom 4: subtotal baris produk (desktop) --}}
@@ -310,7 +309,8 @@
         // Jalankan script setelah seluruh elemen HTML selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             // Memunculkan elemen berkelas .reveal secara bertahap (animasi masuk)
-            document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('is-visible'), i * 60));
+            document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('is-visible'),
+                i * 60));
 
             // Konstanta biaya layanan tetap Rp 1.000
             const BIAYA_LAYANAN = 1000;
@@ -326,8 +326,8 @@
             const navBadge = document.getElementById('navBadge');
 
             // Ambil CSRF token Laravel dari meta tag atau input hidden _token
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-                || document.querySelector('input[name="_token"]')?.value;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ||
+                document.querySelector('input[name="_token"]')?.value;
 
             // Fungsi mengirim pembaruan jumlah (qty) ke route Laravel agar tersimpan permanen di DB
             async function syncQtyToDB(produkId, qty) {
@@ -358,7 +358,7 @@
             async function deleteItemFromDB(produkId) {
                 try {
                     // Kirim HTTP DELETE langsung ke route keranjang.destroy milik Laravel
-                    await fetch('{{ route("keranjang.destroy") }}', {
+                    await fetch('{{ route('keranjang.destroy') }}', {
                         // Gunakan method DELETE sesuai route Laravel
                         method: 'DELETE',
                         // Set header JSON dan sertakan token CSRF Laravel
@@ -484,7 +484,7 @@
                     // Hitung ulang tampilan harga & ringkasan belanja
                     recalc();
                 });
-                
+
                 // Saat checkbox item dicentang / dilepas, hitung ulang ringkasan belanja
                 check?.addEventListener('change', recalc);
             });

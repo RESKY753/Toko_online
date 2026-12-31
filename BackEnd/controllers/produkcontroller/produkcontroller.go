@@ -27,6 +27,17 @@ func Index(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"produk": produk})
 }
 
+func Arsip(c *gin.Context){
+	var produk []models.Produk
+
+	if err:= models.DB.Where("status = ?", "nonaktif").Find(&produk).Error; err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal memuat data"})
+		return
+	}
+
+	c.JSON(http.StatusOK , gin.H{"produk" : &produk})
+}
+
 
 
 type inputCreate struct{
@@ -343,6 +354,43 @@ func SoftDelete(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "status produk berhasil diupdate",
+		"status":  input.Status,
+	})
+}
+func Pulihkan(c *gin.Context) {
+	var produk models.Produk
+
+	// Struct untuk menampung JSON dari Laravel (nama variabel huruf besar biar rapi, hindari nama sama dengan field)
+	var input struct {
+		Status string `json:"status" binding:"required"`
+	}
+
+	id := c.Param("id")
+
+	// 1. Ambil value status dari request JSON
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"message": "status wajib diisi"})
+		return
+	}
+
+	// 2. Cari dulu data produknya
+	if err := models.DB.First(&produk, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"message": "produk tidak ditemukan"})
+			return
+		}
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal mengambil data produk"})
+		return
+	}
+
+	// 3. Update kolom status sesuai value dari input (soft delete manual)
+	if err := models.DB.Model(&produk).Update("status", input.Status).Error; err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"message": "gagal mengupdate status produk"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "produk berhasil dipulihkan",
 		"status":  input.Status,
 	})
 }

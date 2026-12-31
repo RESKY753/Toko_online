@@ -6,6 +6,7 @@ use Dba\Connection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 
 class ProdukController extends Controller
 {
@@ -22,17 +23,33 @@ class ProdukController extends Controller
         // compact('produks') mengubah variabel menjadi array ['produks' => $produks] lalu dikirim ke home.blade.php
         return view('home', compact('produks'));
     }
+
+    function arsipProduk()
+    {
+        $token = session('token');
+
+        $res = Http::withToken($token)->get(config('services.go_api.url') . '/produks/arsip');
+
+        $produks = $res->successful() ? $res->json('produk') ?? ($res->json() ?? []) : [];
+        return view('seller.arsip', compact('produks'));
+    }
     public function indexSeller()
     {
         // Kirim GET request ke endpoint publik /produks di Go (tidak perlu token)
         $res = Http::get(config('services.go_api.url') . '/produks');
+        $respone = Http::get(config('services.go_api.url') . '/pesanans');
 
         // Operator ternary (kondisi ? benar : salah):
         // Kalau request sukses, ambil isi key 'produk'; kalau tidak dibungkus 'produk', ambil JSON utuhnya; kalau gagal/kosong, pakai array kosong []
         $produks = $res->successful() ? $res->json('produk') ?? ($res->json() ?? []) : [];
+        $pesanan = $respone->successful() ? $res->json('pesanan') ?? ($respone->json() ?? []) : [];
 
+        $koleksi = collect($pesanan);
+
+        $perlu_dikirim = $koleksi->where('PaymentStatus', 'paid')->count() ?? 0;
+        $selesai = $koleksi->where('status', 'pesanan selesai')->count() ?? 0;
         // compact('produks') mengubah variabel menjadi array ['produks' => $produks] lalu dikirim ke home.blade.php
-        return view('seller.dashboard', compact('produks'));
+        return view('seller.dashboard', compact('produks', 'perlu_dikirim', 'selesai'));
     }
 
     // Menampilkan halaman detail 1 produk berdasarkan ID di URL (GET /produk/{id})
@@ -132,8 +149,8 @@ class ProdukController extends Controller
             return $auth->menujulogin('Silakan login terlebih dahulu.'); // Jika belum login, hentikan proses dan arahkan ke halaman login
         }
         try {
-            $res = Http::withToken($token)->put(config('services.go_api.url') . '/produks/' . $id.'/status',[
-                'status' => $request->status
+            $res = Http::withToken($token)->put(config('services.go_api.url') . '/produks/' . $id . '/status', [
+                'status' => $request->status,
             ]);
         } catch (ConnectionException) {
             return back()->with('error', 'Server API sedang tidak bisa dihubungi.'); // Kembali ke halaman sebelumnya sambil membawa pesan error koneksi
@@ -153,5 +170,101 @@ class ProdukController extends Controller
         }
 
         return back()->with('success', 'Data berhasil dihapus');
+    }
+
+    function pulihkan(Request $request, $id)
+    {
+        $token = session('token');
+
+        $auth = new KeranjangController(); // Membuat instance KeranjangController untuk memanggil helper redirect login
+
+        if (!is_string($token) || $token === '') {
+            // Mengecek apakah token tidak ada, bukan teks, atau string kosong
+            return $auth->menujulogin('Silakan login terlebih dahulu.'); // Jika belum login, hentikan proses dan arahkan ke halaman login
+        }
+        try {
+            $res = Http::withToken($token)->put(config('services.go_api.url') . '/produks/' . $id . '/pulihkan', [
+                'status' => $request->status,
+            ]);
+        } catch (ConnectionException) {
+            return back()->with('error', 'Server API sedang tidak bisa dihubungi.'); // Kembali ke halaman sebelumnya sambil membawa pesan error koneksi
+        }
+        // 4. Jika token sudah tidak valid di Go (401)
+        if ($res->status() === 401) {
+            // Mengecek apakah API Go membalas status HTTP 401 Unauthorized (token expired/salah)
+            return $auth->menujulogin('Sesi kamu sudah habis, silakan login ulang.'); // Hapus sesi/arahkan user kembali ke halaman login
+        }
+
+        // 5. Jika Go menolak
+        if ($res->failed()) {
+            // Mengecek apakah response dari Go berstatus error (4xx atau 5xx)
+            return back()
+                ->with('error', $res->json('message') ?? 'Gagal memulihkan produk.')
+                ->withInput(); // Kembali ke form dengan pesan error dari Go + simpan isian form lama (withInput)
+        }
+
+        return back()->with('success', 'Data berhasil dipulihkan');
+    }
+
+    function Edit($idcript)
+    {
+        try {
+            // 1. Dekripsi dulu di Laravel agar kembali jadi angka ID asli (misal: 5)
+            $id = Crypt::decryptString($idcript);
+        } catch (\Illuminate\Contracts\Encryption\DecryptException $e) {
+            abort(404, 'ID produk tidak valid');
+        }
+        $res = Http::get(config('services.go_api.url') . '/produks/' . $id);
+
+        $produk = $res->json('produk') ?? $res->json();
+
+        return view('seller.produk.edit', compact('produk'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        // 1. Jika ID dari URL terenkripsi, dekripsi dulu jadi angka asli sebelum ke Go
+
+        // 2. Validasi input (gambar nullable karena boleh tidak diganti)
+        $request->validate(
+            [
+                'nama_produk' => 'required',
+                'kategori' => 'required',
+                'deskripsi' => 'required',
+                'harga' => 'required|integer|min:0',
+                'stok' => 'required|integer|min:0',
+                'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            ],
+            [
+                'nama_produk.required' => 'Nama produk wajib diisi',
+                'kategori.required' => 'Kategori wajib dipilih',
+                'deskripsi.required' => 'Deskripsi produk wajib diisi',
+                'harga.required' => 'Harga produk wajib diisi',
+                'harga.integer' => 'Harga wajib berupa angka',
+                'stok.required' => 'Stok produk wajib diisi',
+                'stok.integer' => 'Stok wajib berupa angka',
+                'gambar.image' => 'File wajib berupa gambar',
+                'gambar.mimes' => 'Format gambar harus JPG, PNG, atau WEBP',
+                'gambar.max' => 'Ukuran gambar maksimal 2MB',
+            ],
+        );
+
+        // 3. Siapkan request ke Go dengan token JWT (jika route Go pakai middleware auth)
+        $http = Http::withToken(session('token'))->asMultipart();
+
+        if ($request->hasFile('gambar')) {
+            $file = $request->file('gambar');
+            $http = $http->attach('gambar', file_get_contents($file->getRealPath()), $file->getClientOriginalName());
+        }
+
+        $res = $http->put(config('services.go_api.url') . '/produks/' . $id, [['name' => 'nama_produk', 'contents' => $request->nama_produk], ['name' => 'deskripsi', 'contents' => $request->deskripsi ?? ''], ['name' => 'harga', 'contents' => (string) $request->harga], ['name' => 'stok', 'contents' => (string) $request->stok]]);
+
+        if ($res->successful()) {
+            return redirect()->route('indexSeller')->with('success', 'Produk berhasil diperbarui!');
+        }
+
+        return back()
+            ->withInput()
+            ->with('error', $res->json('message') ?? 'Gagal memperbarui produk.');
     }
 }
